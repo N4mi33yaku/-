@@ -11,7 +11,6 @@
     --ink:#d7d4cb;
     --dim:#7e858b;
     --cold:#8fa1ae;
-    --p:0;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{
@@ -26,12 +25,34 @@
     line-height:1.9;
     letter-spacing:0.04em;
   }
-  #bg{
+  html.intro, body.intro{
+    overflow:hidden !important;
+    height:100vh;
+    touch-action:none;
+  }
+  html.locked, body.locked{
+    overflow:hidden !important;
+    height:100vh;
+    touch-action:none;
+  }
+  #opening{
+    position:fixed;inset:0;z-index:30;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%, #ffffff 0%, #ffffff 46%, #f2f4f6 100%);
+    box-shadow:inset 0 0 140px 20px rgba(255,255,255,0.9);
+    opacity:1;
+    transition:opacity 4.4s cubic-bezier(.25,.46,.45,.94);
+    will-change:opacity;
+  }
+  body.intro-fade #opening{
+    opacity:0;
+  }
+  #bg, #abyss{
     position:fixed;inset:0;
     width:100%;height:100%;
     z-index:0;pointer-events:none;
     display:block;
   }
+  #abyss{ z-index:7; }
   .veil{
     position:fixed;inset:0;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 0%, rgba(5,5,6,0.55) 58%, rgba(5,5,6,0.96) 100%);
@@ -77,11 +98,15 @@
   .s6{min-height:120vh;}
   .s7{min-height:110vh;}
   .s8{min-height:115vh;}
-
+  #abyss-zone{
+    height:260vh;
+    width:100%;
+    pointer-events:none;
+  }
   .line{
     opacity:0;
     transform:translateY(12px);
-    transition:opacity 2.1s cubic-bezier(.2,.7,.2,1), transform 2.4s cubic-bezier(.2,.7,.2,1);
+    transition:opacity 2.2s cubic-bezier(.2,.7,.2,1), transform 2.4s cubic-bezier(.2,.7,.2,1);
     will-change:opacity,transform;
   }
   .scene.on .line{opacity:1;transform:translateY(0);}
@@ -123,9 +148,7 @@
     opacity:0.85;
     margin:1.6em 0;
   }
-  .miss.right{
-    margin-left:auto;
-  }
+  .miss.right{margin-left:auto;}
   .ether{
     color:#8ea2b0;
     letter-spacing:0.28em;
@@ -147,10 +170,7 @@
     font-size:clamp(13px,3.4vw,16px);
     margin:0 0 1.8em;
   }
-  .twin em{
-    font-style:normal;
-    color:#7b8790;
-  }
+  .twin em{font-style:normal;color:#7b8790;}
   .pause-mark{
     opacity:0.18;
     letter-spacing:0.7em;
@@ -184,8 +204,11 @@
   }
 </style>
 </head>
-<body>
+<body class="intro">
+<div id="opening" aria-hidden="true"></div>
+
 <canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="abyss" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div id="whiteout" aria-hidden="true"></div>
@@ -234,15 +257,22 @@
   <section class="scene s8">
     <p class="line final">残りの人生で、<br>この痛みを噛みしめて生きていく。<span class="cursor" aria-hidden="true"></span></p>
   </section>
+
+  <div id="abyss-zone" aria-hidden="true"></div>
 </main>
 
 <script>
 (function(){
-  const canvas = document.getElementById('bg');
-  const ctx = canvas.getContext('2d', {alpha:true});
+  const bgCanvas = document.getElementById('bg');
+  const bgCtx = bgCanvas.getContext('2d');
+  const abyssCanvas = document.getElementById('abyss');
+  const abyssCtx = abyssCanvas.getContext('2d');
   const whiteout = document.getElementById('whiteout');
   const blackout = document.getElementById('blackout');
+  const opening = document.getElementById('opening');
   const scenes = Array.from(document.querySelectorAll('.scene'));
+  const abyssZone = document.getElementById('abyss-zone');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let W = window.innerWidth, H = window.innerHeight;
   let DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -251,14 +281,65 @@
     W = window.innerWidth;
     H = window.innerHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(W * DPR);
-    canvas.height = Math.floor(H * DPR);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(DPR,0,0,DPR,0,0);
+    [bgCanvas, abyssCanvas].forEach(c=>{
+      c.width = Math.floor(W * DPR);
+      c.height = Math.floor(H * DPR);
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+    });
+    bgCtx.setTransform(DPR,0,0,DPR,0,0);
+    abyssCtx.setTransform(DPR,0,0,DPR,0,0);
   }
   resize();
   window.addEventListener('resize', resize, {passive:true});
+
+  // 开场：刺眼白光慢慢暗下去，文字逐渐浮现
+  const introLockMs = reduced ? 900 : 4700;
+  if(!reduced){
+    opening.style.transitionDuration = '4.4s';
+  } else {
+    opening.style.transitionDuration = '0.8s';
+  }
+
+  function beginIntro(){
+    window.scrollTo(0, 0);
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        setTimeout(()=>{
+          document.body.classList.add('intro-fade');
+        }, reduced ? 80 : 420);
+      });
+    });
+
+    if(reduced){
+      opening.style.transitionDuration = '0.75s';
+    }
+
+    setTimeout(()=>{
+      scenes[0].classList.add('on');
+    }, reduced ? 300 : 1900);
+
+    setTimeout(()=>{
+      document.documentElement.classList.remove('intro');
+      document.body.classList.remove('intro');
+      opening.style.display = 'none';
+      updateScroll();
+    }, introLockMs);
+  }
+
+  if(document.readyState === 'complete'){
+    beginIntro();
+  } else {
+    window.addEventListener('load', beginIntro, {once:true});
+  }
+
+  // 开场锁屏期间不允许滑动
+  function blockIntroScroll(e){
+    if(document.body.classList.contains('intro') && e.cancelable){
+      e.preventDefault();
+    }
+  }
+  window.addEventListener('touchmove', blockIntroScroll, {passive:false});
 
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(e=>{
@@ -271,6 +352,7 @@
     let x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
     return x - Math.floor(x);
   }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
   const phrases = [
     "I miss you.",
@@ -285,7 +367,6 @@
   ];
 
   let items = [];
-
   function buildGrid(){
     items = [];
     const cols = W < 520 ? 5 : 7;
@@ -302,9 +383,7 @@
         items.push({
           baseX: c*colW + (h1 - .5)*colW*.85,
           baseY: r*rowH + (h2 - .5)*rowH*.85,
-          h: h1,
-          h2, h3,
-          idx
+          h: h1, h2, h3, idx
         });
       }
     }
@@ -312,56 +391,113 @@
   buildGrid();
   window.addEventListener('resize', ()=>{ resize(); buildGrid(); }, {passive:true});
 
-  function densityAt(p){
-    if(p < 0.42) return 0.05 + (p/0.42)*0.15;
-    if(p < 0.76){
-      const t = (p - 0.42) / 0.34;
-      return 0.20 + Math.pow(t, 1.7) * 0.75;
-    }
-    if(p < 0.83){
-      const t = (p - 0.76) / 0.07;
-      const k = 1 - t;
-      return 0.95 * k * k;
-    }
-    if(p < 0.90) return 0;
-    const t = (p - 0.90) / 0.10;
-    return 0.02 + Math.max(0, Math.min(1,t)) * 0.07;
-  }
-
-  function alphaAt(p){
-    if(p < 0.76) return 0.06 + Math.min(0.28, p*0.34);
-    if(p < 0.83) return 0.24 * (1 - (p-0.76)/0.07);
-    if(p < 0.90) return 0;
-    return 0.05;
-  }
-
   let scrollP = 0;
+  let abyssP = 0;
   let scrollYNow = 0;
 
   function updateScroll(){
+    if(document.body.classList.contains('intro')) return;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     scrollYNow = window.scrollY || window.pageYOffset || 0;
-    scrollP = Math.max(0, Math.min(1, scrollYNow / max));
+    scrollP = clamp(scrollYNow / max, 0, 1);
+
+    const rect = abyssZone.getBoundingClientRect();
+    const startLine = H * 0.72;
+    const usable = Math.max(1, rect.height - H * 0.25);
+    abyssP = clamp((startLine - rect.top) / usable, 0, 1);
 
     let wo = 0;
-    if(scrollP > 0.60 && scrollP < 0.78){
-      const t = (scrollP - 0.60) / 0.18;
-      wo = Math.sin(t * Math.PI) * 0.075;
+    if(scrollP > 0.58 && scrollP < 0.76){
+      const t = (scrollP - 0.58) / 0.18;
+      wo = Math.sin(t * Math.PI) * 0.05;
     }
     whiteout.style.opacity = wo.toFixed(3);
 
     let bo = 0;
-    if(scrollP >= 0.825 && scrollP <= 0.915){
-      bo = 1;
-    } else if(scrollP > 0.805 && scrollP < 0.825){
-      bo = (scrollP - 0.805) / 0.02;
-    } else if(scrollP > 0.915 && scrollP < 0.935){
-      bo = 1 - (scrollP - 0.915) / 0.02;
+    if(scrollP > 0.80 && scrollP < 0.87){
+      bo = Math.sin(((scrollP - 0.80) / 0.07) * Math.PI) * 0.92;
     }
-    blackout.style.opacity = Math.max(0, Math.min(1, bo)).toFixed(3);
+    blackout.style.opacity = clamp(bo, 0, 1).toFixed(3);
+
+    if(abyssP >= 0.62 && !falling && !redirected){
+      startFall();
+    }
   }
-  updateScroll();
-  window.addEventListener('scroll', updateScroll, {passive:true});
+
+  function densityAt(p){
+    if(p < 0.42) return 0.05 + (p/0.42)*0.15;
+    if(p < 0.74){
+      const t = (p - 0.42) / 0.32;
+      return 0.20 + Math.pow(t, 1.7) * 0.70;
+    }
+    if(p < 0.82) return 0.90 * (1 - (p-0.74)/0.08);
+    if(p < 0.88) return 0;
+    return 0.04;
+  }
+  function alphaAt(p){
+    if(p < 0.74) return 0.06 + Math.min(0.24, p*0.28);
+    if(p < 0.82) return 0.22 * (1 - (p-0.74)/0.08);
+    if(p < 0.88) return 0;
+    return 0.03;
+  }
+
+  let converge = [];
+  let convergeReady = false;
+  let falling = false;
+  let fallStart = 0;
+  let redirected = false;
+
+  function initConverge(){
+    convergeReady = true;
+    converge = [];
+    const count = reduced ? 45 : 110;
+    for(let i=0;i<count;i++){
+      const edge = i % 4;
+      const h = hash(i*13.7 + 1);
+      const h2 = hash(i*4.3 + 7);
+      const h3 = hash(i*9.1 + 3);
+      converge.push({
+        edge,
+        u: h,
+        p: hash(i*2.1) * 0.85,
+        speed: 0.55 + h2 * 0.9,
+        size: 10 + h3 * 7,
+        ox: (h2 - 0.5) * 0.36,
+        oy: (h3 - 0.5) * 0.34,
+        rot: (h - 0.5) * 0.18,
+        vx: (h2 - 0.5) * 0.8,
+        vy: (h3 - 0.5) * 0.8,
+        alphaSeed: 0.5 + h * 0.5,
+        i
+      });
+    }
+  }
+
+  function lockScreen(){
+    document.documentElement.classList.add('locked');
+    document.body.classList.add('locked');
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  }
+
+  function blockInput(e){
+    if(falling && e.cancelable) e.preventDefault();
+  }
+  window.addEventListener('touchmove', blockInput, {passive:false});
+  window.addEventListener('wheel', blockInput, {passive:false});
+
+  function startFall(){
+    falling = true;
+    fallStart = performance.now();
+    if(!convergeReady) initConverge();
+    lockScreen();
+  }
+
+  function go404(){
+    if(redirected) return;
+    redirected = true;
+    const base = location.href.endsWith('/') ? location.href : location.href + '/';
+    location.replace(base + '404');
+  }
 
   let lastDraw = 0;
   let phase = 0;
@@ -372,58 +508,149 @@
     lastDraw = ts;
     phase += 0.012;
 
-    ctx.clearRect(0,0,W,H);
-
+    // 上半部矩阵
+    bgCtx.clearRect(0,0,W,H);
     const p = scrollP;
     const density = densityAt(p);
     const baseAlpha = alphaAt(p);
-    if(density <= 0.001) return;
+    if(density > 0.001 && !document.body.classList.contains('intro')){
+      const driftY = (scrollYNow * 0.12) % 80;
+      const driftX = Math.sin(phase * 0.4) * 3;
+      bgCtx.textBaseline = 'middle';
+      bgCtx.font = '12px "Courier New", monospace';
+      const t = ts * 0.001;
 
-    const driftY = (scrollYNow * 0.12) % 80;
-    const driftX = Math.sin(phase * 0.4) * 3;
+      for(const it of items){
+        if(it.h > density) continue;
+        const brokenBias = p > 0.52 ? (p - 0.52) / 0.22 : 0;
+        let pi = 0;
+        const r = it.h2;
+        if(r < 0.58 - brokenBias*0.35) pi = 0;
+        else if(r < 0.72) pi = 1;
+        else if(r < 0.82) pi = 3;
+        else if(r < 0.90) pi = 4;
+        else if(r < 0.95) pi = 5;
+        else if(r < 0.975) pi = 6;
+        else if(r < 0.992) pi = 7;
+        else pi = 8;
 
-    ctx.textBaseline = 'middle';
-    ctx.font = '12px "Courier New", monospace';
-
-    const t = ts * 0.001;
-
-    for(const it of items){
-      if(it.h > density) continue;
-
-      const brokenBias = p > 0.52 ? (p - 0.52) / 0.24 : 0;
-      let pi = 0;
-      const r = it.h2;
-      if(r < 0.58 - brokenBias*0.35) pi = 0;
-      else if(r < 0.72) pi = 1;
-      else if(r < 0.82) pi = 3;
-      else if(r < 0.90) pi = 4;
-      else if(r < 0.95) pi = 5;
-      else if(r < 0.975) pi = 6;
-      else if(r < 0.992) pi = 7;
-      else pi = 8;
-
-      const phrase = phrases[pi];
-      let x = it.baseX + driftX + Math.sin(t + it.idx)*1.2;
-      let y = (it.baseY - driftY + H*2) % H;
-
-      const a = baseAlpha * (0.55 + it.h3 * 0.7);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(0.9, a));
-      ctx.fillStyle = (it.h3 > 0.82) ? "#9eabb4" : "#d8d6cf";
-
-      if(it.h3 > 0.70 && p > 0.45){
-        const sx = 1 + (p - 0.45) * 1.4 * it.h2;
-        const sy = 1 - Math.min(0.25, (p-0.45)*0.3);
-        ctx.translate(x, y);
-        ctx.scale(sx, sy);
-        ctx.fillText(phrase, 0, 0);
-      } else {
-        ctx.fillText(phrase, x, y);
+        const x = it.baseX + driftX + Math.sin(t + it.idx)*1.2;
+        const y = (it.baseY - driftY + H*2) % H;
+        const a = baseAlpha * (0.55 + it.h3 * 0.7);
+        bgCtx.save();
+        bgCtx.globalAlpha = clamp(a, 0, 0.85);
+        bgCtx.fillStyle = (it.h3 > 0.82) ? "#9eabb4" : "#d8d6cf";
+        bgCtx.fillText(phrases[pi], x, y);
+        bgCtx.restore();
       }
-      ctx.restore();
+    }
+
+    // 下半部：汇聚 / 下坠
+    abyssCtx.clearRect(0,0,W,H);
+    if(abyssP > 0.01 || falling){
+      if(!convergeReady) initConverge();
+      const ft = falling ? (ts - fallStart) : 0;
+      const ftSec = ft / 1000;
+      const invert = falling && !reduced && (Math.floor(ft / 235) % 2 === 1);
+
+      if(falling){
+        abyssCtx.fillStyle = invert ? '#e6e2d8' : '#050506';
+        abyssCtx.fillRect(0,0,W,H);
+      } else {
+        abyssCtx.fillStyle = `rgba(5,5,6,${clamp(abyssP * 0.92, 0, 0.92)})`;
+        abyssCtx.fillRect(0,0,W,H);
+      }
+
+      const mainColor = invert ? '#050506' : '#f0ede4';
+      const subColor  = invert ? '#161616' : '#c9c6bc';
+
+      const fallFactor = falling ? (1.2 + Math.pow(ftSec, 2.2) * 3.6) : (0.55 + abyssP * 1.1);
+      const fallY = falling ? Math.pow(ftSec, 2.15) * 280 : 0;
+      const jitterX = falling && !reduced ? (Math.random()-0.5) * (3 + ftSec*5) : 0;
+      const zoom = falling ? 1 + Math.pow(ftSec, 1.7) * 0.12 : 1 + abyssP * 0.08;
+
+      abyssCtx.textBaseline = 'middle';
+      abyssCtx.textAlign = 'center';
+
+      for(const q of converge){
+        q.p += 0.011 * q.speed * fallFactor;
+        if(q.p > 1.35){
+          q.p = 0;
+          q.u = hash(q.i * 17.3 + ts * 0.0007);
+          q.edge = (q.edge + 1 + Math.floor(hash(q.i + ts*0.001)*2)) % 4;
+        }
+        const travel = clamp(q.p, 0, 1.35);
+        const eased = travel <= 1 ? Math.pow(travel, 1.42) : 1 + (travel - 1) * 1.9;
+
+        let sx, sy;
+        if(q.edge === 0){ sx = q.u * W; sy = -30; }
+        else if(q.edge === 1){ sx = q.u * W; sy = H + 30; }
+        else if(q.edge === 2){ sx = -40; sy = q.u * H; }
+        else { sx = W + 40; sy = q.u * H; }
+
+        const tx = W * (0.5 + q.ox * (0.4 + abyssP * 0.6));
+        const ty = H * (0.5 + q.oy * (0.4 + abyssP * 0.6));
+
+        let x = sx + (tx - sx) * eased + jitterX;
+        let y = sy + (ty - sy) * eased + fallY * (0.7 + q.alphaSeed * 0.6);
+
+        const clarity = falling
+          ? clamp(0.55 + ftSec * 0.35, 0, 1)
+          : clamp((abyssP * 1.35) - (1 - travel) * 0.38, 0, 1);
+
+        const alpha = clamp(clarity * (0.45 + abyssP * 0.55) * q.alphaSeed, 0, 0.96);
+        const fontSize = q.size * (0.9 + travel * 0.55 + (falling ? ftSec * 0.55 : abyssP * 0.35));
+
+        abyssCtx.save();
+        abyssCtx.globalAlpha = alpha;
+        abyssCtx.fillStyle = q.i % 3 === 0 ? subColor : mainColor;
+        abyssCtx.translate(x, y);
+        abyssCtx.rotate(q.rot * (0.4 + travel));
+        abyssCtx.scale(zoom, zoom);
+        abyssCtx.font = `${fontSize.toFixed(1)}px "Courier New", monospace`;
+        abyssCtx.fillText('I miss you.', 0, 0);
+        abyssCtx.restore();
+      }
+
+      if(falling){
+        const line = 'この痛みを抱えて生きていく。';
+        const cols = 3;
+        const rows = 12;
+        const t = ts * 0.001;
+        abyssCtx.textAlign = 'center';
+
+        for(let c=0;c<cols;c++){
+          for(let r=0;r<rows;r++){
+            const baseX = W * (0.18 + c * 0.32) + Math.sin(t*1.4 + r*0.6 + c)*8 + jitterX;
+            const cycle = H * 1.35;
+            let y = ((r / rows) * cycle + fallY * (0.55 + (c%2)*0.25)) % cycle - H*0.25;
+            y = y + Math.sin(t*2 + c)*10;
+
+            const pulse = 0.58 + 0.42 * Math.sin(t * 8 + r * 0.9 + c * 1.7);
+            const alpha = clamp((0.34 + ftSec * 0.22) * pulse, 0, 0.95);
+            const size = 13 + (r % 3) * 4 + ftSec * 3.2;
+
+            abyssCtx.save();
+            abyssCtx.globalAlpha = alpha;
+            abyssCtx.fillStyle = (c + r) % 2 === 0 ? mainColor : subColor;
+            abyssCtx.translate(baseX, y);
+            abyssCtx.rotate((c%2===0 ? 1 : -1) * 0.025 + Math.sin(t*2+r)*0.01);
+            abyssCtx.font = `${size.toFixed(1)}px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif`;
+            abyssCtx.fillText(line, 0, 0);
+            abyssCtx.restore();
+          }
+        }
+      }
+
+      if(falling && ftSec > 3.05){
+        go404();
+      }
     }
   }
   requestAnimationFrame(draw);
+
+  window.addEventListener('scroll', updateScroll, {passive:true});
+  window.addEventListener('resize', updateScroll, {passive:true});
 })();
 </script>
 </body>
