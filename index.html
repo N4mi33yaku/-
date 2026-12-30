@@ -36,7 +36,6 @@
     touch-action:none;
   }
 
-  /* 开场：刺眼白光慢慢暗下去，CSS 兜底防白屏 */
   #opening{
     position:fixed;inset:0;z-index:30;pointer-events:none;
     background:radial-gradient(circle at 50% 42%, #ffffff 0%, #ffffff 46%, #f2f4f6 100%);
@@ -296,7 +295,6 @@
 
     function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
-    // 开场
     const introLockMs = reduced ? 900 : 4700;
     function beginIntro(){
       window.scrollTo(0, 0);
@@ -319,7 +317,6 @@
       updateScroll();
     }, 5200);
 
-    // 场景出现
     if('IntersectionObserver' in window){
       const io = new IntersectionObserver((entries)=>{
         entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('on'); });
@@ -334,7 +331,7 @@
     let falling = false;
     let fallStart = 0;
     let redirected = false;
-    const FALL_DURATION = 27; // 闪烁延长到27秒
+    const FALL_DURATION = 27;
 
     function blockInput(e){
       if((document.body.classList.contains('intro') || falling) && e.cancelable){
@@ -392,14 +389,12 @@
       }
       blackout.style.opacity = clamp(bo, 0, 1).toFixed(3);
 
-      // 黑屏之后继续往下滑，自动坠落
       if(abyssP >= 0.78 && !falling && !redirected){
         startFall();
       }
     }
     window.addEventListener('scroll', updateScroll, {passive:true});
 
-    // 下坠闪烁时出现的日语
     const lines = [
       'この痛みを抱えて生きていく。',
       '健康も、期待も、生きる気力も失った。',
@@ -444,7 +439,6 @@
       const ft = falling ? Math.max(0, ts - fallStart) : 0;
       const ftSec = ft / 1000;
 
-      // 最早那版黑白闪烁：保留，但单次切换放缓一点，持续27秒
       const invert = falling && !reduced && (Math.floor(ft / 380) % 2 === 1);
 
       if(falling){
@@ -456,17 +450,20 @@
         abyssCtx.fillRect(0,0,W,H);
       }
 
-      const mainColor = invert ? '#050506' : '#f0ede4';
-      const subColor  = invert ? '#1c1c1c' : '#c9c6bc';
+      // 闪烁阶段中间字体：黑底亮红，白底暗红
+      const mainColor = falling
+        ? (invert ? '#7a0808' : '#e52222')
+        : '#f0ede4';
+      const subColor = falling
+        ? (invert ? '#4d0404' : '#9e1414')
+        : '#c9c6bc';
 
-      // 下坠速度
       const fallY = falling ? Math.pow(ftSec, 2.0) * 250 : 0;
       const jitterX = falling && !reduced ? (Math.random()-0.5) * Math.min(8, 2 + ftSec*0.8) : 0;
 
       abyssCtx.textAlign = 'center';
       abyssCtx.textBaseline = 'middle';
 
-      // 主句无限重复下落
       const baseLine = 'この痛みを抱えて生きていく。';
       const cols = W < 520 ? 2 : 3;
       const rows = 11;
@@ -488,7 +485,6 @@
         }
       }
 
-      // 轮换弹出日语，不旋转不晃动
       if(falling){
         const qi = Math.floor(ftSec / 2.1) % lines.length;
         const local = ftSec % 2.1;
@@ -504,13 +500,12 @@
         for(let i=0;i<wrapped.length;i++){
           const yy = startY + i * lineH;
           abyssCtx.save();
-          abyssCtx.globalAlpha = qa * 0.92;
+          abyssCtx.globalAlpha = qa * 0.95;
           abyssCtx.fillStyle = mainColor;
           abyssCtx.fillText(wrapped[i], W * 0.5 + jitterX * 0.3, yy);
           abyssCtx.restore();
         }
 
-        // 下方回声
         const quote2 = lines[(qi + 5) % lines.length];
         const q2size = Math.max(13, qsize * 0.74);
         abyssCtx.font = '700 ' + q2size.toFixed(1) + 'px ' + FONT;
@@ -520,7 +515,7 @@
         for(let i=0;i<wrapped2.length;i++){
           const yy = startY2 + i * lineH2;
           abyssCtx.save();
-          abyssCtx.globalAlpha = qa * 0.5;
+          abyssCtx.globalAlpha = qa * 0.55;
           abyssCtx.fillStyle = subColor;
           abyssCtx.fillText(wrapped2[i], W * 0.5, yy);
           abyssCtx.restore();
