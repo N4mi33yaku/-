@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>石の裏 / I miss you</title>
+<style>
+  :root{
+    --bg:#050506;
+    --ink:#d7d4cb;
+    --dim:#7e858b;
+    --cold:#8fa1ae;
+    --p:0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  body{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.9;
+    letter-spacing:0.04em;
+  }
+  #bg{
+    position:fixed;inset:0;
+    width:100%;height:100%;
+    z-index:0;pointer-events:none;
+    display:block;
+  }
+  .veil{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 0%, rgba(5,5,6,0.55) 58%, rgba(5,5,6,0.96) 100%);
+  }
+  .grain{
+    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.14;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode:screen;
+  }
+  #whiteout{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    background:#e4e0d6;opacity:0;
+  }
+  #blackout{
+    position:fixed;inset:0;z-index:8;pointer-events:none;
+    background:#000;opacity:0;
+  }
+  .topmark{
+    position:fixed;z-index:5;top:max(16px, env(safe-area-inset-top));left:18px;
+    font-family:"Courier New",monospace;
+    font-size:10px;letter-spacing:0.28em;color:#8f9394;opacity:0.45;
+    pointer-events:none;
+  }
+  .topmark span{color:#a6afb5;}
+  main#track{
+    position:relative;z-index:4;
+    width:100%;
+  }
+  .scene{
+    position:relative;
+    width:100%;
+    padding:0 8vw;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .s0{min-height:95vh;}
+  .s1{min-height:110vh;}
+  .s2{min-height:115vh;}
+  .s3{min-height:110vh;}
+  .s4{min-height:120vh;}
+  .s5{min-height:120vh;}
+  .s6{min-height:120vh;}
+  .s7{min-height:110vh;}
+  .s8{min-height:115vh;}
+
+  .line{
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity 2.1s cubic-bezier(.2,.7,.2,1), transform 2.4s cubic-bezier(.2,.7,.2,1);
+    will-change:opacity,transform;
+  }
+  .scene.on .line{opacity:1;transform:translateY(0);}
+  .line.d1{transition-delay:.25s;}
+  .line.d2{transition-delay:.65s;}
+  .line.d3{transition-delay:1.05s;}
+
+  .jp{
+    font-size:clamp(15px,3.9vw,19px);
+    line-height:2.25;
+    letter-spacing:0.08em;
+    color:#d8d5cb;
+    margin:0;
+  }
+  .jp.small{
+    font-size:clamp(13px,3.3vw,16px);
+    color:#b9b7af;
+    letter-spacing:0.12em;
+  }
+  .narrow{
+    max-width:15.5em;
+    line-height:2.6;
+    letter-spacing:0.18em;
+  }
+  .right{
+    margin-left:auto;
+    text-align:right;
+    max-width:16em;
+  }
+  .left-offset{
+    margin-left:6vw;
+    max-width:16.5em;
+  }
+  .miss{
+    font-family:"Courier New",monospace;
+    font-size:clamp(12px,3vw,15px);
+    letter-spacing:0.42em;
+    color:#9da9b2;
+    opacity:0.85;
+    margin:1.6em 0;
+  }
+  .miss.right{
+    margin-left:auto;
+  }
+  .ether{
+    color:#8ea2b0;
+    letter-spacing:0.28em;
+  }
+  .pain{
+    color:#b8b3a7;
+    letter-spacing:0.34em;
+    line-height:2.8;
+    font-size:clamp(14px,3.6vw,18px);
+    margin:0.4em 0;
+  }
+  .twin{
+    display:flex;
+    justify-content:space-between;
+    gap:1.5em;
+    max-width:88vw;
+    color:#c2c0b7;
+    letter-spacing:0.24em;
+    font-size:clamp(13px,3.4vw,16px);
+    margin:0 0 1.8em;
+  }
+  .twin em{
+    font-style:normal;
+    color:#7b8790;
+  }
+  .pause-mark{
+    opacity:0.18;
+    letter-spacing:0.7em;
+    color:#676b6c;
+    font-family:"Courier New",monospace;
+    font-size:11px;
+  }
+  .final{
+    margin-top:10vh;
+    max-width:17em;
+    color:#d3d0c6;
+    letter-spacing:0.46em;
+    line-height:2.9;
+    font-size:clamp(15px,3.8vw,19px);
+  }
+  .cursor{
+    display:inline-block;
+    width:0.45em;height:1em;
+    margin-left:0.35em;
+    vertical-align:-0.12em;
+    background:#8e8b82;
+    animation:blink 3.2s steps(1,end) infinite;
+  }
+  @keyframes blink{
+    0%,55%{opacity:0.75;}
+    56%,100%{opacity:0;}
+  }
+  @media (max-width:420px){
+    .scene{padding:0 9vw;}
+    .narrow{max-width:14.5em;}
+  }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="whiteout" aria-hidden="true"></div>
+<div id="blackout" aria-hidden="true"></div>
+<div class="topmark">石の裏 <span>/ C†</span></div>
+
+<main id="track">
+  <section class="scene s0">
+    <p class="line jp small">イヤホンの線は、もうひとつの世界と繋がっている。</p>
+  </section>
+
+  <section class="scene s1">
+    <p class="line jp left-offset">私は道を歩く。冬の陽射しが顔に落ちて、ごうごうと吹く冷たい風が、長い髪を乱していく。</p>
+  </section>
+
+  <section class="scene s2">
+    <p class="line miss d1">I miss you.</p>
+    <p class="line jp narrow d2">かつて愛した人たち、私を愛してくれた人たち。</p>
+  </section>
+
+  <section class="scene s3">
+    <p class="line miss right d1">I miss you.</p>
+    <p class="line jp left-offset d2">私は煙草に火をつけ、こんな歌を聴きながら、あの<span class="ether">エーテル</span>の世界を探している。</p>
+  </section>
+
+  <section class="scene s4">
+    <p class="line jp narrow d1">私は不幸で、それでいて同時に幸福でもある。</p>
+  </section>
+
+  <section class="scene s5">
+    <p class="line jp small d1">かつての友人や恋人たちが元気になっていくのを見る。</p>
+    <p class="line jp small d2">彼らの暮らしはどんどん良くなっていく。</p>
+    <p class="line jp small right d3">それを見て、私は幸福に思う。</p>
+  </section>
+
+  <section class="scene s6">
+    <p class="line twin d1"><span>不幸</span><em>/</em><span>幸福</span></p>
+    <p class="line pain d2">不幸なのは、私がまだ幸福ではないということだ。</p>
+    <p class="line jp narrow d3">けれど、もう幸福になりたいとも思わない。</p>
+  </section>
+
+  <section class="scene s7">
+    <p class="line pause-mark">—</p>
+  </section>
+
+  <section class="scene s8">
+    <p class="line final">残りの人生で、<br>この痛みを噛みしめて生きていく。<span class="cursor" aria-hidden="true"></span></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d', {alpha:true});
+  const whiteout = document.getElementById('whiteout');
+  const blackout = document.getElementById('blackout');
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+
+  let W = window.innerWidth, H = window.innerHeight;
+  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  resize();
+  window.addEventListener('resize', resize, {passive:true});
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.classList.add('on');
+    });
+  }, {threshold:0.25});
+  scenes.forEach(s=>io.observe(s));
+
+  function hash(n){
+    let x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  const phrases = [
+    "I miss you.",
+    "I miss you.",
+    "I miss you.",
+    "I      miss      you.",
+    "I m ss  u",
+    "miss you",
+    "I miss  u",
+    "miss",
+    "u"
+  ];
+
+  let items = [];
+
+  function buildGrid(){
+    items = [];
+    const cols = W < 520 ? 5 : 7;
+    const rows = 22;
+    const colW = W / cols;
+    const rowH = H / rows;
+    let idx = 0;
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        idx++;
+        const h1 = hash(idx*3.17);
+        const h2 = hash(idx*7.31 + 2);
+        const h3 = hash(idx*11.73 + 5);
+        items.push({
+          baseX: c*colW + (h1 - .5)*colW*.85,
+          baseY: r*rowH + (h2 - .5)*rowH*.85,
+          h: h1,
+          h2, h3,
+          idx
+        });
+      }
+    }
+  }
+  buildGrid();
+  window.addEventListener('resize', ()=>{ resize(); buildGrid(); }, {passive:true});
+
+  function densityAt(p){
+    if(p < 0.42) return 0.05 + (p/0.42)*0.15;
+    if(p < 0.76){
+      const t = (p - 0.42) / 0.34;
+      return 0.20 + Math.pow(t, 1.7) * 0.75;
+    }
+    if(p < 0.83){
+      const t = (p - 0.76) / 0.07;
+      const k = 1 - t;
+      return 0.95 * k * k;
+    }
+    if(p < 0.90) return 0;
+    const t = (p - 0.90) / 0.10;
+    return 0.02 + Math.max(0, Math.min(1,t)) * 0.07;
+  }
+
+  function alphaAt(p){
+    if(p < 0.76) return 0.06 + Math.min(0.28, p*0.34);
+    if(p < 0.83) return 0.24 * (1 - (p-0.76)/0.07);
+    if(p < 0.90) return 0;
+    return 0.05;
+  }
+
+  let scrollP = 0;
+  let scrollYNow = 0;
+
+  function updateScroll(){
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollYNow = window.scrollY || window.pageYOffset || 0;
+    scrollP = Math.max(0, Math.min(1, scrollYNow / max));
+
+    let wo = 0;
+    if(scrollP > 0.60 && scrollP < 0.78){
+      const t = (scrollP - 0.60) / 0.18;
+      wo = Math.sin(t * Math.PI) * 0.075;
+    }
+    whiteout.style.opacity = wo.toFixed(3);
+
+    let bo = 0;
+    if(scrollP >= 0.825 && scrollP <= 0.915){
+      bo = 1;
+    } else if(scrollP > 0.805 && scrollP < 0.825){
+      bo = (scrollP - 0.805) / 0.02;
+    } else if(scrollP > 0.915 && scrollP < 0.935){
+      bo = 1 - (scrollP - 0.915) / 0.02;
+    }
+    blackout.style.opacity = Math.max(0, Math.min(1, bo)).toFixed(3);
+  }
+  updateScroll();
+  window.addEventListener('scroll', updateScroll, {passive:true});
+
+  let lastDraw = 0;
+  let phase = 0;
+
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if(ts - lastDraw < 33) return;
+    lastDraw = ts;
+    phase += 0.012;
+
+    ctx.clearRect(0,0,W,H);
+
+    const p = scrollP;
+    const density = densityAt(p);
+    const baseAlpha = alphaAt(p);
+    if(density <= 0.001) return;
+
+    const driftY = (scrollYNow * 0.12) % 80;
+    const driftX = Math.sin(phase * 0.4) * 3;
+
+    ctx.textBaseline = 'middle';
+    ctx.font = '12px "Courier New", monospace';
+
+    const t = ts * 0.001;
+
+    for(const it of items){
+      if(it.h > density) continue;
+
+      const brokenBias = p > 0.52 ? (p - 0.52) / 0.24 : 0;
+      let pi = 0;
+      const r = it.h2;
+      if(r < 0.58 - brokenBias*0.35) pi = 0;
+      else if(r < 0.72) pi = 1;
+      else if(r < 0.82) pi = 3;
+      else if(r < 0.90) pi = 4;
+      else if(r < 0.95) pi = 5;
+      else if(r < 0.975) pi = 6;
+      else if(r < 0.992) pi = 7;
+      else pi = 8;
+
+      const phrase = phrases[pi];
+      let x = it.baseX + driftX + Math.sin(t + it.idx)*1.2;
+      let y = (it.baseY - driftY + H*2) % H;
+
+      const a = baseAlpha * (0.55 + it.h3 * 0.7);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(0.9, a));
+      ctx.fillStyle = (it.h3 > 0.82) ? "#9eabb4" : "#d8d6cf";
+
+      if(it.h3 > 0.70 && p > 0.45){
+        const sx = 1 + (p - 0.45) * 1.4 * it.h2;
+        const sy = 1 - Math.min(0.25, (p-0.45)*0.3);
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        ctx.fillText(phrase, 0, 0);
+      } else {
+        ctx.fillText(phrase, x, y);
+      }
+      ctx.restore();
+    }
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
