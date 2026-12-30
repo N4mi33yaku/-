@@ -3,560 +3,494 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dcdcd8">
-<title>石の裏 / C†</title>
+<meta name="theme-color" content="#050506">
+<title>石の裏 / I miss you</title>
 <style>
-  :root{
-    --paper:#e6e6e2;
-    --paper2:#f2f2ef;
-    --concrete:#8e8e89;
-    --ink:#1a1a1a;
-    --dim:#5b5b58;
-    --black:#111112;
-    --p:0;
-  }
+  :root{ --bg:#050506; --ink:#dedbd2; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{
-    margin:0;padding:0;
-    background:#dcdcd8;
-    color:var(--ink);
+    margin:0;padding:0;background:var(--bg);color:var(--ink);
     overflow-x:hidden;
     font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",serif;
-    -webkit-font-smoothing:antialiased;
+    -webkit-font-smoothing:antialiased;line-height:1.9;letter-spacing:.04em;
   }
-  body{
-    min-height:100vh;
-    letter-spacing:0.04em;
-  }
-
-  /* 竖向切片框架：固定覆盖层，像印歪的旧截图 */
-  #slice-frame{
-    position:fixed;inset:0;z-index:20;pointer-events:none;
-    display:flex;
-    mix-blend-mode:normal;
-    transition:transform .7s cubic-bezier(.2,.7,.2,1);
-  }
-  #slice-frame .s{
-    height:100%;
-    position:relative;
-    transition:transform .8s cubic-bezier(.2,.7,.2,1), opacity 1.2s ease, background-color 1.5s ease;
-  }
-  .s-a{width:22%;background:rgba(142,142,137,.92);}
-  .s-b{width:17%;background:rgba(230,230,226,.95);}
-  .s-c{width:31%;background:rgba(244,244,241,.98);}
-  .s-d{width:30%;background:rgba(28,28,28,.94);}
-
-  .s::after{
-    content:"";
-    position:absolute;top:0;bottom:0;right:0;width:1px;
-    background:rgba(0,0,0,.16);
-  }
-  .s-d::after{background:rgba(255,255,255,.08);}
-
-  /* 固定乱码块：反写、细框、低对比 */
-  #err-block{
-    position:fixed;z-index:30;pointer-events:none;
-    left:3.5vw;top:20vh;
-    width:43vw;max-width:260px;
-    padding:10px 8px;
-    border:1px solid rgba(20,20,20,.55);
-    background:rgba(240,240,236,.36);
-    color:#2a2a28;
-    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
-    font-size:clamp(7px,1.7vw,10px);
-    line-height:1.45;
-    letter-spacing:.02em;
-    transform:scaleX(-1);
-    opacity:.86;
-    overflow:hidden;
-    transition:transform .9s ease, opacity 1.1s ease, filter 1.2s ease;
-    white-space:pre-wrap;
-    word-break:break-all;
-  }
-  #err-block .err-water{
-    position:absolute;left:0;right:0;bottom:2px;
-    text-align:center;
-    font-family:"Courier New",monospace;
-    font-size:clamp(12px,3.2vw,18px);
-    letter-spacing:.12em;
-    color:rgba(90,90,88,.18);
-    transform:scaleX(-1);
-    pointer-events:none;
+  html.locked,body.locked{
+    overflow:hidden!important;height:100vh;touch-action:none;
   }
 
-  /* 备份影子黑框 */
-  #backup-box{
-    position:fixed;z-index:29;pointer-events:none;
-    left:11vw;top:52vh;
-    width:32vw;max-width:190px;
-    aspect-ratio:0.72;
-    background:#0b0b0c;
-    border:1px solid rgba(255,255,255,.08);
-    overflow:hidden;
-    box-shadow:0 0 0 1px rgba(0,0,0,.18);
-    opacity:.94;
-    transition:transform .9s ease, opacity 1.2s ease, filter 1.2s ease;
-  }
-  #backup-box img, #backup-box svg{
-    width:100%;height:100%;display:block;object-fit:cover;
-    filter:contrast(1.18) grayscale(.35) brightness(.92);
-  }
-  #backup-box::after{
-    content:"";
-    position:absolute;inset:0;
-    background:linear-gradient(105deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 28%,rgba(0,0,0,.2) 100%);
-    mix-blend-mode:screen;
-  }
-
-  /* 颗粒 + 扫描线 */
-  .grain{
-    position:fixed;inset:0;z-index:25;pointer-events:none;opacity:.17;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
-    mix-blend-mode:multiply;
-  }
-  .scan{
-    position:fixed;inset:0;z-index:26;pointer-events:none;opacity:.28;
-    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.08) 0 1px,transparent 1px 4px);
-    mix-blend-mode:multiply;
-  }
-
-  /* 顶栏极简坐标 */
-  .topmark{
-    position:fixed;z-index:40;top:max(14px,env(safe-area-inset-top));left:16px;
-    font-family:"Courier New",monospace;
-    font-size:10px;letter-spacing:.26em;color:#555552;
-    opacity:.72;pointer-events:none;
-  }
-  .topmark b{font-weight:700;color:#222;}
-
-  /* 主滚动轨道 */
-  main#track{
-    position:relative;z-index:10;
-    width:100%;
-    padding:16vh 0 26vh;
-  }
-  .scene{
-    position:relative;
-    width:100%;
-    min-height:96vh;
-    padding:0 8vw;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-  }
-  .scene.tight{min-height:70vh;}
-  .scene.tall{min-height:120vh;}
-
-  .block{
-    max-width:32em;
-    opacity:.9;
-    transition:opacity 1.2s ease, transform 1.4s cubic-bezier(.2,.7,.2,1), filter 1.2s ease;
-    will-change:opacity,transform;
-  }
-  .block.right{
-    margin-left:auto;
-    text-align:right;
-    max-width:24em;
-  }
-  .block.center{
-    margin:0 auto;
-    max-width:24em;
-  }
-  .block.offset{
-    margin-left:12vw;
-  }
-  .block.low{
-    margin-top:16vh;
-  }
-
-  .jp{
-    font-size:clamp(14px,3.6vw,18px);
-    line-height:2.25;
-    letter-spacing:.08em;
-    color:#1b1b1a;
-    margin:0;
-  }
-  .jp.small{
-    font-size:clamp(12px,3.1vw,15px);
-    color:#333331;
-    letter-spacing:.12em;
-  }
-  .jp.thin{
-    font-weight:400;
-    line-height:2.5;
-    letter-spacing:.16em;
-  }
-  .miss{
-    font-family:"Courier New",monospace;
-    font-weight:700;
-    font-size:clamp(13px,3.1vw,16px);
-    letter-spacing:.36em;
-    color:#272725;
-    margin:1.3em 0;
-  }
-  .miss.ghost{
-    opacity:.38;
-    letter-spacing:.48em;
-  }
-  .miss.flip{
-    display:inline-block;
-    transform:scaleX(-1);
-    color:#4a4a47;
-    letter-spacing:.22em;
-  }
-  .ether{
-    letter-spacing:.28em;
-    color:#4c5256;
-  }
-  .cut{
-    display:inline-block;
-    clip-path:polygon(0 0,88% 0,88% 100%,0 100%);
-    color:#3a3a37;
-  }
-  .pale{
-    color:#777771;
-  }
-  .final{
-    font-size:clamp(15px,3.8vw,19px);
-    line-height:2.8;
-    letter-spacing:.42em;
-    color:#161615;
-    margin:0;
-  }
-  .cursor{
-    display:inline-block;width:.42em;height:1em;margin-left:.3em;
-    vertical-align:-.12em;background:#333;
-    animation:blink 3.6s steps(1,end) infinite;
-  }
-  @keyframes blink{0%,58%{opacity:.7;}59%,100%{opacity:0;}}
-
-  /* 结尾静默区 */
-  #end-zone{
-    height:125vh;
-    width:100%;
-    pointer-events:none;
-  }
-  #quiet{
-    position:fixed;inset:0;z-index:60;pointer-events:none;
-    background:#0c0c0d;
-    opacity:0;
-    transition:opacity 2.8s cubic-bezier(.3,.1,.2,1);
-    display:flex;align-items:center;justify-content:center;
-  }
-  #quiet.on{opacity:1;pointer-events:auto;}
-  #quiet .q-text{
-    font-family:"Courier New",monospace;
-    font-size:clamp(40px,16vw,110px);
-    letter-spacing:.18em;
-    color:#d8d8d2;
-    transform:scaleX(-1);
-    opacity:.78;
-    user-select:none;
-  }
-  #quiet .q-sub{
-    position:absolute;bottom:12vh;left:0;right:0;text-align:center;
-    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
-    font-size:11px;letter-spacing:.5em;color:#8f8f89;
-    opacity:.65;
-  }
-
-  /* 开场轻微校准，不白屏 */
-  #calib{
-    position:fixed;inset:0;z-index:80;pointer-events:none;
-    background:#ecece8;
+  /* 开场：刺眼白光慢慢暗下去，纯CSS兜底，绝不会卡死白屏 */
+  #opening{
+    position:fixed;inset:0;z-index:100;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,#ffffff 0%,#ffffff 46%,#f2f4f5 100%);
+    box-shadow:inset 0 0 180px 30px rgba(255,255,255,.95);
     opacity:1;
-    animation:calibFade 1.8s ease forwards;
+    animation:whiteFade 5.2s cubic-bezier(.25,.46,.45,.94) forwards;
   }
-  @keyframes calibFade{
-    0%{opacity:1;}
+  @keyframes whiteFade{
+    0%,16%{opacity:1;}
     100%{opacity:0;visibility:hidden;}
   }
 
-  @media (max-width:480px){
-    .scene{padding:0 9vw;}
-    #err-block{left:3vw;top:16vh;width:46vw;}
-    #backup-box{left:9vw;top:50vh;width:36vw;}
-    .s-a{width:24%;}.s-b{width:18%;}.s-c{width:30%;}.s-d{width:28%;}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+  #bg{z-index:0;}
+  #fx{z-index:7;opacity:0;transition:opacity .45s ease;}
+  #fx.on{opacity:1;}
+
+  .veil{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 0%,rgba(5,5,6,.5) 56%,rgba(5,5,6,.97) 100%);
   }
+  .scan{
+    position:fixed;inset:0;z-index:12;pointer-events:none;opacity:.16;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.045) 0 1px,transparent 1px 4px);
+    mix-blend-mode:soft-light;
+  }
+  .grain{
+    position:fixed;inset:0;z-index:13;pointer-events:none;opacity:.14;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    mix-blend-mode:screen;
+  }
+  .topmark{
+    position:fixed;z-index:40;top:max(14px,env(safe-area-inset-top));left:16px;
+    font-family:"Courier New",monospace;font-weight:700;font-size:10px;
+    letter-spacing:.28em;color:#9da4a8;opacity:.55;pointer-events:none;
+  }
+  .topmark span{color:#bcc6cc;}
+  #hint{
+    position:fixed;z-index:40;left:50%;bottom:max(20px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);font-size:11px;letter-spacing:.45em;color:#9aa1a4;
+    opacity:0;transition:opacity 1.2s ease;pointer-events:none;
+  }
+  #hint.show{opacity:.55;}
+
+  main#track{position:relative;z-index:4;width:100%;}
+  .scene{
+    position:relative;width:100%;padding:0 8vw;min-height:105vh;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .scene.s0{min-height:92vh;}
+  .scene.s9{min-height:110vh;}
+  #abyss-zone{height:230vh;width:100%;pointer-events:none;}
+
+  .line{
+    opacity:0;transform:translateY(12px);
+    transition:opacity 2s cubic-bezier(.2,.7,.2,1),transform 2.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .scene.on .line{opacity:1;transform:translateY(0);}
+  .line.d1{transition-delay:.2s;}
+  .line.d2{transition-delay:.65s;}
+  .line.d3{transition-delay:1.05s;}
+
+  .jp{font-size:clamp(15px,3.9vw,19px);line-height:2.25;letter-spacing:.08em;color:#e0ddd4;margin:0;}
+  .jp.small{font-size:clamp(13px,3.3vw,16px);color:#c7c5bd;letter-spacing:.12em;}
+  .narrow{max-width:15.5em;line-height:2.65;letter-spacing:.18em;}
+  .right{margin-left:auto;text-align:right;max-width:16em;}
+  .left-offset{margin-left:5vw;max-width:16.5em;}
+  .miss{
+    font-family:"Courier New",monospace;font-weight:700;
+    font-size:clamp(13px,3.2vw,16px);letter-spacing:.38em;color:#b9c5cd;margin:1.5em 0;
+  }
+  .miss.right{margin-left:auto;text-align:right;}
+  .ether{color:#9fb4c2;letter-spacing:.28em;}
+  .pain{color:#cfc9bc;letter-spacing:.34em;line-height:2.8;font-size:clamp(14px,3.6vw,18px);margin:.4em 0;}
+  .twin{
+    display:flex;justify-content:space-between;gap:1.5em;max-width:88vw;
+    color:#d5d2c8;letter-spacing:.24em;font-size:clamp(13px,3.4vw,16px);margin:0 0 1.8em;
+  }
+  .twin em{font-style:normal;color:#83909a;}
+  .final{
+    margin-top:8vh;max-width:17em;color:#ddd9ce;
+    letter-spacing:.46em;line-height:2.9;font-size:clamp(15px,3.8vw,19px);
+  }
+  .cursor{
+    display:inline-block;width:.45em;height:1em;margin-left:.35em;vertical-align:-.12em;
+    background:#9c998f;animation:blink 3.2s steps(1,end) infinite;
+  }
+  @keyframes blink{0%,55%{opacity:.78;}56%,100%{opacity:0;}}
+  @media (max-width:420px){ .scene{padding:0 9vw;} .narrow{max-width:14.5em;} }
 </style>
 </head>
 <body>
-
-<div id="calib" aria-hidden="true"></div>
-
-<div id="slice-frame" aria-hidden="true">
-  <div class="s s-a"></div>
-  <div class="s s-b"></div>
-  <div class="s s-c"></div>
-  <div class="s s-d"></div>
-</div>
-
-<div id="err-block" aria-hidden="true">
-493618491004919774283848283
-294930125734912034010401403
-名前は引き伸ばされ、歪み、醜くなり、一部は見えなくなる
-影から出てきたから私は悪くない
-雨の骨　唾の裂　石の裏　I miss you
-骨の音　息の水　記憶の腐　エーテル
-404 404 404 404 404 404 404
-N4mi33yaku / ishinoura / C†
-I miss you. I miss you. I miss you.
-ERROR ERROR ERROR ERROR ERROR
-残りの人生で、この痛みを噛みしめて生きていく。
-飽和 飽和 飽和 飽和 飽和 飽和
-<div class="err-water">ERR0R / 石の裏</div>
-</div>
-
-<div id="backup-box" aria-hidden="true">
-  <!-- 有图的话把下面 svg 换成 <img src="ghost.jpg" alt=""> 即可 -->
-  <svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#141416"/>
-        <stop offset="0.55" stop-color="#1d1d20"/>
-        <stop offset="1" stop-color="#070708"/>
-      </linearGradient>
-      <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f5f5f0"/>
-        <stop offset="0.65" stop-color="#d9d9d2"/>
-        <stop offset="1" stop-color="#8f8f88"/>
-      </linearGradient>
-      <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#6f6f6a"/>
-        <stop offset="0.5" stop-color="#353538"/>
-        <stop offset="1" stop-color="#151518"/>
-      </linearGradient>
-    </defs>
-    <rect width="180" height="260" fill="url(#bgG)"/>
-    <!-- 暗部切块 -->
-    <rect x="0" y="0" width="46" height="260" fill="#0a0a0b"/>
-    <rect x="126" y="0" width="54" height="260" fill="#1a1a1c"/>
-    <!-- 备份人形剪影：侧坐、长发、负片感 -->
-    <path d="M88 28 C78 46, 74 78, 78 108 C63 122, 56 152, 62 188 C66 214, 80 236, 96 248 C110 232, 118 204, 118 174 C122 142, 110 120, 104 104 C112 78, 108 46, 98 28 Z" fill="url(#bodyG)"/>
-    <path d="M92 20 C78 24, 72 46, 72 74 C70 104, 62 140, 58 182 C56 212, 66 236, 78 252 L86 246 C76 224, 72 198, 74 168 C78 132, 86 100, 86 72 C86 50, 92 34, 102 28 Z" fill="url(#hairG)" opacity="0.94"/>
-    <path d="M102 26 C112 32, 118 52, 116 78 C114 102, 106 122, 102 142 L108 146 C116 122, 126 96, 126 68 C126 44, 116 26, 102 20 Z" fill="#cfcfc7" opacity="0.45"/>
-    <!-- 脸部反白 -->
-    <ellipse cx="96" cy="68" rx="11" ry="15" fill="#e7e7e1" opacity="0.24"/>
-    <path d="M87 64 Q96 58 105 64" stroke="#111" stroke-width="1.2" fill="none" opacity="0.75"/>
-    <!-- 手/膝暗线 -->
-    <path d="M74 176 Q104 170 128 188 Q112 214 86 220" stroke="#9a9a92" stroke-width="1.1" fill="none" opacity="0.38"/>
-    <!-- 切割斜线 -->
-    <path d="M0 196 L180 152" stroke="#deded8" stroke-width="1" opacity="0.22"/>
-    <path d="M0 210 L180 168" stroke="#000" stroke-width="2" opacity="0.35"/>
-    <!-- 噪点压暗 -->
-    <rect width="180" height="260" fill="#000" opacity="0.16"/>
-  </svg>
-</div>
-
-<div class="grain" aria-hidden="true"></div>
+<div id="opening" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
 <div class="scan" aria-hidden="true"></div>
-
-<div class="topmark"><b>石の裏</b> / C† &nbsp; ishinoura</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="topmark">石の裏 <span>/ C†</span></div>
+<div id="hint">下へ</div>
 
 <main id="track">
-  <section class="scene tall">
-    <div class="block offset" data-shift="1">
-      <p class="jp small thin">イヤホンの線は、もうひとつの世界と繋がっている。</p>
-      <p class="miss ghost">I miss you.</p>
-    </div>
+  <section class="scene s0">
+    <p class="line jp small">イヤホンの線は、もうひとつの世界と繋がっている。</p>
   </section>
-
-  <section class="scene">
-    <div class="block right" data-shift="2">
-      <p class="jp thin">私は道を歩く。冬の陽射しが顔に落ちて、<br class="cut">ごうごうと吹く冷たい風が、長い髪を乱していく。</p>
-      <p class="miss flip">I miss you.</p>
-    </div>
+  <section class="scene s1">
+    <p class="line jp left-offset">私は道を歩く。冬の陽射しが顔に落ちて、ごうごうと吹く冷たい風が、長い髪を乱していく。</p>
   </section>
-
-  <section class="scene">
-    <div class="block center" data-shift="3">
-      <p class="jp thin">かつて愛した人たち、私を愛してくれた人たち。</p>
-      <p class="miss ghost">I miss you.</p>
-      <p class="miss pale">I m ss  u</p>
-    </div>
+  <section class="scene s2">
+    <p class="line miss d1">I miss you.</p>
+    <p class="line jp narrow d2">かつて愛した人たち、私を愛してくれた人たち。</p>
   </section>
-
-  <section class="scene">
-    <div class="block offset low" data-shift="4">
-      <p class="jp thin">私は煙草に火をつけ、こんな歌を聴きながら、<br>あの<span class="ether">エーテル</span>の世界を探している。</p>
-      <p class="miss ghost">miss you</p>
-    </div>
+  <section class="scene s3">
+    <p class="line miss right d1">I miss you.</p>
+    <p class="line jp left-offset d2">私は煙草に火をつけ、こんな歌を聴きながら、あの<span class="ether">エーテル</span>の世界を探している。</p>
   </section>
-
-  <section class="scene tall">
-    <div class="block right" data-shift="5">
-      <p class="jp thin">私は不幸で、それでいて同時に幸福でもある。</p>
-      <p class="miss ghost">I miss  u</p>
-    </div>
+  <section class="scene s4">
+    <p class="line jp narrow d1">私は不幸で、それでいて同時に幸福でもある。</p>
   </section>
-
-  <section class="scene">
-    <div class="block center" data-shift="6">
-      <p class="jp small thin">かつての友人や恋人たちが元気になっていくのを見る。</p>
-      <p class="jp small thin">彼らの暮らしはどんどん良くなっていく。</p>
-      <p class="jp small thin pale">それを見て、私は幸福に思う。</p>
-      <p class="miss pale">miss</p>
-    </div>
+  <section class="scene s5">
+    <p class="line jp small d1">かつての友人や恋人たちが元気になっていくのを見る。</p>
+    <p class="line jp small d2">彼らの暮らしはどんどん良くなっていく。</p>
+    <p class="line jp small right d3">それを見て、私は幸福に思う。</p>
   </section>
-
-  <section class="scene tall">
-    <div class="block offset" data-shift="7">
-      <p class="jp thin">不幸なのは、私がまだ幸福ではないということだ。</p>
-      <p class="jp thin pale">けれど、もう幸福になりたいとも思わない。</p>
-      <p class="miss ghost">u</p>
-    </div>
+  <section class="scene s6">
+    <p class="line twin d1"><span>不幸</span><em>/</em><span>幸福</span></p>
+    <p class="line pain d2">不幸なのは、私がまだ幸福ではないということだ。</p>
+    <p class="line jp narrow d3">けれど、もう幸福になりたいとも思わない。</p>
   </section>
-
-  <section class="scene">
-    <div class="block right" data-shift="8">
-      <p class="jp small thin">石の裏に、まだ息が残っている。</p>
-      <p class="jp small thin">名前は引き伸ばされ、歪み、醜くなり、<span class="cut">一部は見えなくなる。</span></p>
-      <p class="miss flip">I miss you.</p>
-    </div>
+  <section class="scene s7">
+    <p class="line jp small d1">石の裏に、まだ息が残っている。</p>
+    <p class="line jp narrow d2">名前は引き伸ばされ、歪み、醜くなり、一部は見えなくなる。</p>
   </section>
-
-  <section class="scene">
-    <div class="block center" data-shift="9">
-      <p class="jp small thin">エーテルは終わらない。ただ、ここで途切れる。</p>
-      <p class="jp thin">人間は飛べない、けれど落ちることはできる。</p>
-      <p class="miss ghost">I miss you.</p>
-    </div>
+  <section class="scene s8">
+    <p class="line jp small d1">エーテルは終わらない。ただ、ここで途切れる。</p>
+    <p class="line pain d2">人間は飛べない、けれど落ちることはできる。</p>
   </section>
-
-  <section class="scene tall">
-    <div class="block offset low" data-shift="10">
-      <p class="final">残りの人生で、<br>この痛みを噛みしめて生きていく。<span class="cursor"></span></p>
-    </div>
+  <section class="scene s9">
+    <p class="line final">残りの人生で、<br>この痛みを噛みしめて生きていく。<span class="cursor"></span></p>
   </section>
-
-  <div id="end-zone" aria-hidden="true"></div>
+  <div id="abyss-zone" aria-hidden="true"></div>
 </main>
-
-<div id="quiet" aria-hidden="true">
-  <div class="q-text">404</div>
-  <div class="q-sub">石の裏 / ishinoura / C†</div>
-</div>
 
 <script>
 (function(){
   'use strict';
+  try{
+    var bg=document.getElementById('bg'), bgCtx=bg.getContext('2d');
+    var fx=document.getElementById('fx'), fxCtx=fx.getContext('2d');
+    var opening=document.getElementById('opening');
+    var hint=document.getElementById('hint');
+    var scenes=Array.prototype.slice.call(document.querySelectorAll('.scene'));
+    var zone=document.getElementById('abyss-zone');
+    var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var frame=document.getElementById('slice-frame');
-  var strips=Array.prototype.slice.call(frame.querySelectorAll('.s'));
-  var errBlock=document.getElementById('err-block');
-  var backup=document.getElementById('backup-box');
-  var blocks=Array.prototype.slice.call(document.querySelectorAll('.block'));
-  var endZone=document.getElementById('end-zone');
-  var quiet=document.getElementById('quiet');
+    var W=0,H=0,DPR=1;
+    var scrollYNow=0, scrollP=0, abyssP=0;
+    var falling=false, fallStart=0, redirected=false, fxOn=false;
+    var FALL_DURATION=38;
+    var converge=[], grid=[];
+    var lastFrame=0;
 
-  var W=window.innerWidth,H=window.innerHeight;
-  var finished=false, quietStart=0, redirected=false;
-  var lastY=0;
-  var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+    function hash(n){var x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);}
+    function mix(a,b,t){return Math.round(a+(b-a)*t);}
 
-  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-  function lerp(a,b,t){return a+(b-a)*t;}
-
-  function onResize(){
-    W=window.innerWidth;
-    H=window.innerHeight;
-  }
-  window.addEventListener('resize',onResize,{passive:true});
-
-  function update(){
-    if(finished) return;
-    var y=window.scrollY||window.pageYOffset||0;
-    var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-    var p=clamp(y/max,0,1);
-
-    // 条带缓慢错位，像套印没对上
-    var off1=Math.sin(p*Math.PI*2)*8 + p*6;
-    var off2=-Math.sin(p*Math.PI*3)*6 - p*4;
-    var off3=Math.cos(p*Math.PI*2)*7 + p*5;
-    var off4=Math.sin(p*Math.PI*1.5+1)*9 - p*3;
-
-    if(!reduced){
-      strips[0].style.transform='translateY('+(off1*0.25).toFixed(1)+'px)';
-      strips[1].style.transform='translateY('+(off2*0.3).toFixed(1)+'px)';
-      strips[2].style.transform='translateY('+(off3*0.22).toFixed(1)+'px)';
-      strips[3].style.transform='translateY('+(off4*0.28).toFixed(1)+'px)';
-      frame.style.transform='translateX('+((p-0.5)*7).toFixed(1)+'px)';
+    function resize(){
+      W=window.innerWidth; H=window.innerHeight;
+      DPR=Math.min(window.devicePixelRatio||1,1.5);
+      [bg,fx].forEach(function(c){
+        c.width=Math.floor(W*DPR);
+        c.height=Math.floor(H*DPR);
+        c.style.width=W+'px';
+        c.style.height=H+'px';
+      });
+      bgCtx.setTransform(DPR,0,0,DPR,0,0);
+      fxCtx.setTransform(DPR,0,0,DPR,0,0);
+      buildGrid();
     }
 
-    // 乱码块缓慢加深、偶尔反写偏移
-    errBlock.style.transform='scaleX(-1) translate('+(-p*10).toFixed(1)+'px,'+(p*16).toFixed(1)+'px)';
-    errBlock.style.opacity=(0.78 + p*0.18).toFixed(3);
-    errBlock.style.filter='contrast('+(1 + p*0.35).toFixed(2)+') grayscale('+(0.25 + p*0.35).toFixed(2)+')';
-
-    // 备份黑框缓慢下沉、变暗
-    backup.style.transform='translate('+(Math.sin(p*Math.PI)*8).toFixed(1)+'px,'+(-p*22).toFixed(1)+'px)';
-    backup.style.opacity=(0.96 - p*0.22).toFixed(3);
-    backup.style.filter='contrast('+(1+p*0.3).toFixed(2)+') brightness('+(0.95-p*0.16).toFixed(2)+')';
-
-    // 各文本块随滚动轻微失焦/位移，不做跳动
-    for(var i=0;i<blocks.length;i++){
-      var el=blocks[i];
-      var r=el.getBoundingClientRect();
-      var mid=(r.top+r.bottom)/2;
-      var dist=Math.abs(mid-H*0.5)/(H*0.55);
-      var t=clamp(1-dist,0,1);
-      var shift=(parseFloat(el.getAttribute('data-shift')||1)%2===0?1:-1)*t*10;
-      if(!reduced){
-        el.style.transform='translate('+shift.toFixed(1)+'px,'+(t*-6).toFixed(1)+'px)';
-      }
-      el.style.opacity=(0.62+t*0.34).toFixed(3);
-      el.style.filter='blur('+((1-t)*0.35).toFixed(2)+'px) contrast('+(0.96+t*0.18).toFixed(2)+')';
-    }
-
-    // 接近结尾：进入静默 404
-    if(endZone){
-      var er=endZone.getBoundingClientRect();
-      if(er.top < H*0.78 && !finished){
-        finished=true;
-        quietStart=performance.now();
-        quiet.classList.add('on');
-        document.documentElement.classList.add('locked');
-        document.body.classList.add('locked');
-        window.scrollTo(0,document.documentElement.scrollHeight);
-      }
-    }
-
-    lastY=y;
-  }
-
-  // 锁定滚动，避免结尾乱滑
-  var style=document.createElement('style');
-  style.textContent='html.locked,body.locked{overflow:hidden!important;height:100vh;touch-action:none;}';
-  document.head.appendChild(style);
-
-  function tick(ts){
-    requestAnimationFrame(tick);
-    update();
-    if(finished){
-      var sec=(performance.now()-quietStart)/1000;
-      // 安静停 3 秒，再跳 404
-      if(sec>3.1 && !redirected){
-        redirected=true;
-        try{
-          var path=location.pathname.endsWith('/')?location.pathname:location.pathname.replace(/[^/]*$/,'');
-          location.replace(location.origin+path+'404');
-        }catch(e){
-          location.replace('404');
+    function buildGrid(){
+      grid=[];
+      var cols=W<520?4:6, rows=15, cw=W/cols, rh=H/rows, idx=0;
+      for(var r=0;r<rows;r++){
+        for(var c=0;c<cols;c++){
+          idx++;
+          grid.push({
+            x:c*cw+(hash(idx*3.1)-.5)*cw*.82,
+            y:r*rh+(hash(idx*7.3)-.5)*rh*.82,
+            h:hash(idx*11.7),
+            i:idx
+          });
         }
       }
     }
+
+    function buildConverge(){
+      converge=[];
+      var count=reduced?40:108;
+      for(var i=0;i<count;i++){
+        var h=hash(i*13.7+1), h2=hash(i*4.3+7), h3=hash(i*9.1+3);
+        converge.push({
+          edge:i%4,
+          u:h,
+          delay:hash(i*2.1)*0.16,
+          speed:0.72+h2*0.42,
+          ox:(h2-.5)*0.46,
+          oy:(h3-.5)*0.42,
+          alpha:0.62+h*0.38,
+          size:0.9+h3*0.34,
+          i:i
+        });
+      }
+    }
+    buildConverge();
+
+    var quotes=[
+      'この痛みを抱えて生きていく。',
+      '健康も、期待も、生きる気力も失った。',
+      'それでも、私は自由な魂を持っている。',
+      '絶対に生きてやる。',
+      '影から出てきたから私は悪くない。',
+      '人間は飛べない、けれど落ちることはできる。',
+      'エーテルが終わる場所、ここ。',
+      '名前は引き伸ばされ、歪み、醜くなり、一部は見えなくなる。',
+      '不幸なのは、私がまだ幸福ではないということだ。',
+      'けれど、もう幸福になりたいとも思わない。',
+      '石の裏に、まだ息が残っている。',
+      'それでも、まだ終わらない。'
+    ];
+
+    // 开场文字与提示
+    setTimeout(function(){ if(scenes[0]) scenes[0].classList.add('on'); }, reduced?250:1500);
+    setTimeout(function(){
+      if(opening) opening.style.display='none';
+      if(hint) hint.classList.add('show');
+      updateScroll();
+    }, reduced?900:5000);
+    // 兜底
+    setTimeout(function(){
+      if(opening) opening.style.display='none';
+    }, 5800);
+
+    // 场景出现
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('on'); });
+      },{threshold:.2});
+      scenes.forEach(function(s){ io.observe(s); });
+    }else{
+      scenes.forEach(function(s){ s.classList.add('on'); });
+    }
+
+    function block(e){
+      if(falling && e.cancelable) e.preventDefault();
+    }
+    window.addEventListener('touchmove',block,{passive:false});
+    window.addEventListener('wheel',block,{passive:false});
+
+    function startFall(){
+      if(falling) return;
+      falling=true;
+      fallStart=performance.now();
+      document.documentElement.classList.add('locked');
+      document.body.classList.add('locked');
+      window.scrollTo(0,document.documentElement.scrollHeight);
+      if(fx){ fx.classList.add('on'); fxOn=true; }
+      if(hint) hint.classList.remove('show');
+    }
+
+    function go404(){
+      if(redirected) return;
+      redirected=true;
+      try{
+        var path=location.pathname.endsWith('/')?location.pathname:location.pathname.replace(/[^/]*$/,'');
+        location.replace(location.origin+path+'404');
+      }catch(e){
+        location.replace('404');
+      }
+    }
+
+    function updateScroll(){
+      scrollYNow=window.scrollY||window.pageYOffset||0;
+      var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+      scrollP=clamp(scrollYNow/max,0,1);
+      if(scrollYNow>30 && hint) hint.classList.remove('show');
+      if(!zone) return;
+      var rect=zone.getBoundingClientRect();
+      var startLine=H*0.75;
+      var usable=Math.max(1,rect.height-H*0.25);
+      abyssP=clamp((startLine-rect.top)/usable,0,1);
+      if(abyssP>0.01 && fx && !fxOn && !falling){
+        fx.classList.add('on'); fxOn=true;
+      }
+      if(abyssP>=0.78 && !falling){
+        startFall();
+      }
+    }
+    window.addEventListener('scroll',updateScroll,{passive:true});
+    window.addEventListener('resize',function(){resize();updateScroll();},{passive:true});
+    resize();
+    updateScroll();
+
+    // 背景轻微呼吸，不抢正文
+    var missForms=['I miss you.','I miss you.','I miss you.','I      miss      you.','I m ss  u','miss you','I miss  u','miss','u'];
+    function drawBg(ts){
+      bgCtx.clearRect(0,0,W,H);
+      var t=ts*0.001;
+      var dens=scrollP<0.72?0.07+scrollP*0.42:0.02;
+      bgCtx.textBaseline='middle'; bgCtx.textAlign='left';
+      bgCtx.font='700 11px "Courier New",monospace';
+      for(var i=0;i<grid.length;i++){
+        var it=grid[i];
+        if(it.h>dens) continue;
+        var pi=Math.floor(it.h*missForms.length)%missForms.length;
+        bgCtx.globalAlpha=clamp(0.04+dens*0.22*(0.5+it.h*0.5),0,0.28);
+        bgCtx.fillStyle=it.h>0.82?'#aab6bf':'#dedbd2';
+        bgCtx.fillText(missForms[pi], it.x+Math.sin(t*0.5+it.i)*2, (it.y-(scrollYNow*0.06)%H+H*2)%H);
+      }
+      bgCtx.globalAlpha=1;
+    }
+
+    function edgeStart(edge,u,pad){
+      if(edge===0) return [u*W,-pad];
+      if(edge===1) return [u*W,H+pad];
+      if(edge===2) return [-pad,u*H];
+      return [W+pad,u*H];
+    }
+
+    function drawFx(ts){
+      if(!fxOn) return;
+      fxCtx.clearRect(0,0,W,H);
+      var t=ts*0.001;
+
+      if(!falling){
+        var p=abyssP;
+        if(p<=0.01) return;
+
+        // 逐渐压暗下方正文，让中央滑入清晰
+        fxCtx.fillStyle='rgba(5,5,6,'+(clamp(p*0.95,0,0.95)).toFixed(3)+')';
+        fxCtx.fillRect(0,0,W,H);
+
+        fxCtx.textAlign='center'; fxCtx.textBaseline='middle';
+        for(var i=0;i<converge.length;i++){
+          var q=converge[i];
+          var travel=clamp(p*1.16 - q.delay,0,1.1);
+          if(travel<=0) continue;
+          var eased=travel<=1?Math.pow(travel,1.15):1+(travel-1)*1.35;
+          var sp=edgeStart(q.edge,q.u,90);
+          var tx=W*(0.5+q.ox*0.44);
+          var ty=H*(0.5+q.oy*0.42);
+          var x=sp[0]+(tx-sp[0])*eased;
+          var y=sp[1]+(ty-sp[1])*eased;
+          var size=16*q.size*(0.95+travel*0.35);
+          var alpha=clamp((0.25+p*0.95)*q.alpha*travel,0,0.96);
+          fxCtx.globalAlpha=alpha;
+          fxCtx.fillStyle=i%3===0?'#c8c5bc':'#f2efe6';
+          fxCtx.font='700 '+size.toFixed(1)+'px "Courier New",monospace';
+          fxCtx.fillText('I miss you.',x,y);
+        }
+        fxCtx.globalAlpha=1;
+        return;
+      }
+
+      // ===== 下坠阶段：38秒 =====
+      var ft=Math.max(0,(ts-fallStart)/1000);
+
+      // 慢速曝光/黑白交替（不是廉价全屏频闪）
+      var inv=0;
+      if(!reduced){
+        var raw=0.5-0.5*Math.cos(ft*Math.PI/1.55);
+        inv=Math.pow(raw,2.1);
+      }
+      var light=inv>0.5;
+
+      // 底色：黑 ↔ 旧胶片白
+      var bgR=mix(5,234,inv), bgG=mix(5,230,inv), bgB=mix(6,220,inv);
+      fxCtx.fillStyle='rgb('+bgR+','+bgG+','+bgB+')';
+      fxCtx.fillRect(0,0,W,H);
+
+      var main=light?'#070709':'#f3f0e7';
+      var sub=light?'rgba(7,7,9,.55)':'rgba(218,215,205,.56)';
+
+      // 轻微隧道/下坠
+      for(var k=0;k<16;k++){
+        var z=((k+(ft*1.05)%1)/16);
+        var s=(1-z)*Math.min(W,H)*1.15+14;
+        fxCtx.strokeStyle=light?'rgba(7,7,9,'+(.04+.10*z)+')':'rgba(235,231,220,'+(.04+.10*z)+')';
+        fxCtx.lineWidth=1;
+        fxCtx.strokeRect(W*.5-s,H*.5-s*.62,s*2,s*1.24);
+      }
+
+      // 加粗 I miss you 继续从四边直线冲向中心并下落
+      fxCtx.textAlign='center'; fxCtx.textBaseline='middle';
+      var fallDrop=ft*28+ft*ft*1.25;
+      for(var i=0;i<converge.length;i++){
+        var q=converge[i];
+        var travel=clamp(0.95+ft*0.05*q.speed,1,1.3);
+        var sp=edgeStart(q.edge,q.u,90);
+        var tx=W*(0.5+q.ox*0.42);
+        var ty=H*(0.5+q.oy*0.40);
+        var x=sp[0]+(tx-sp[0])*1.1+Math.sin(t+q.i)*1.2;
+        var y=sp[1]+(ty-sp[1])*1.1+((fallDrop*(0.55+q.alpha*0.65)+q.u*H)%(H*1.1))-H*0.05;
+        var size=16*q.size*(1.08+Math.min(0.45,ft*0.012));
+        fxCtx.globalAlpha=clamp((0.55+Math.min(0.4,ft*0.012))*q.alpha,0,0.96);
+        fxCtx.fillStyle=i%3===0?sub:main;
+        fxCtx.font='700 '+size.toFixed(1)+'px "Courier New",monospace';
+        fxCtx.fillText('I miss you.',x,y);
+      }
+
+      // 主句无限重复下落
+      fxCtx.font='700 22px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif';
+      for(var c=0;c<3;c++){
+        for(var r=0;r<11;r++){
+          var cyc=H*1.32;
+          var yy=((r/11)*cyc + ft*(85+r*10+c*14))%cyc - 60;
+          var xx=W*(0.17+c*0.33)+Math.sin(t+r+c)*4;
+          var pulse=0.68+0.32*Math.sin(t*3.4+r*0.6+c);
+          fxCtx.globalAlpha=clamp((0.3+ft*0.005)*pulse,0,0.86);
+          fxCtx.fillStyle=(r+c)%2===0?main:sub;
+          fxCtx.fillText('この痛みを抱えて生きていく。',xx,yy);
+        }
+      }
+
+      // 日语语录轮换弹出
+      var qi=Math.floor(ft/1.55)%quotes.length;
+      var local=ft%1.55;
+      var qa=clamp(Math.min(local/.28,(1.55-local)/.28),0,1);
+      var quote=quotes[qi];
+      var qsize=Math.min(28,20+ft*0.14);
+      fxCtx.font='700 '+qsize+'px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif';
+      var qx=W*.5+Math.sin(t*1.6+qi)*6;
+      var qy=H*.35+Math.sin(t*1.3+qi)*8;
+      fxCtx.globalAlpha=qa*.38;
+      fxCtx.fillStyle=sub;
+      fxCtx.fillText(quote,qx-2,qy+2);
+      fxCtx.globalAlpha=qa*.96;
+      fxCtx.fillStyle=main;
+      fxCtx.fillText(quote,qx,qy);
+
+      var q2=quotes[(qi+5)%quotes.length];
+      fxCtx.font='700 '+Math.max(14,qsize*.76)+'px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif';
+      fxCtx.globalAlpha=qa*.5;
+      fxCtx.fillStyle=sub;
+      fxCtx.fillText(q2,W*.5+Math.sin(t*2)*8,H*.78+Math.cos(t*1.6)*9);
+
+      // 末尾404
+      if(ft>FALL_DURATION-2.4){
+        var pu=0.5+0.5*Math.sin(ft*7);
+        fxCtx.globalAlpha=clamp(0.35+pu*0.55,0,1);
+        fxCtx.fillStyle=main;
+        fxCtx.font='700 '+Math.min(W*.32,170)+'px "Courier New",monospace';
+        fxCtx.fillText('404',W*.5,H*.5+Math.sin(ft*4)*5);
+      }
+      fxCtx.globalAlpha=1;
+
+      if(ft>FALL_DURATION) go404();
+    }
+
+    function loop(ts){
+      requestAnimationFrame(loop);
+      if(ts-lastFrame<32) return;
+      lastFrame=ts;
+      drawBg(ts);
+      if(fxOn) drawFx(ts);
+    }
+    requestAnimationFrame(loop);
+
+  }catch(err){
+    var op=document.getElementById('opening');
+    if(op) op.style.display='none';
   }
-
-  window.addEventListener('scroll',update,{passive:true});
-  window.addEventListener('resize',update,{passive:true});
-  update();
-  requestAnimationFrame(tick);
-
-  // 兜底：任何脚本异常都不至于白屏
-  window.addEventListener('error',function(){
-    var c=document.getElementById('calib');
-    if(c) c.style.display='none';
-  });
 })();
 </script>
 </body>
