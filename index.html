@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,650 +7,802 @@
 <title>石の裏 / I miss you</title>
 <style>
   :root{
-    --bg:#050506;
-    --ink:#d7d4cb;
-    --dim:#7e858b;
-    --cold:#8fa1ae;
+    --bg:#050506; --ink:#e2dfd6; --dim:#92999e; --cold:#9fb2c0;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{
-    margin:0;padding:0;
-    background:var(--bg);
-    color:var(--ink);
+    margin:0;padding:0;background:var(--bg);color:var(--ink);
     overflow-x:hidden;
-  }
-  body{
     font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",serif;
-    -webkit-font-smoothing:antialiased;
-    line-height:1.9;
-    letter-spacing:0.04em;
+    -webkit-font-smoothing:antialiased;line-height:1.9;letter-spacing:.04em;
   }
-  html.intro, body.intro{
-    overflow:hidden !important;
-    height:100vh;
-    touch-action:none;
-  }
-  html.locked, body.locked{
-    overflow:hidden !important;
-    height:100vh;
-    touch-action:none;
+  html.intro,body.intro,html.locked,body.locked{
+    overflow:hidden!important;height:100vh;touch-action:none;
   }
   #opening{
-    position:fixed;inset:0;z-index:30;pointer-events:none;
-    background:radial-gradient(circle at 50% 42%, #ffffff 0%, #ffffff 46%, #f2f4f6 100%);
-    box-shadow:inset 0 0 140px 20px rgba(255,255,255,0.9);
-    opacity:1;
-    transition:opacity 4.4s cubic-bezier(.25,.46,.45,.94);
+    position:fixed;inset:0;z-index:100;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,#ffffff 0%,#ffffff 48%,#f4f6f7 100%);
+    box-shadow:inset 0 0 180px 30px rgba(255,255,255,.95);
+    opacity:1;transition:opacity 4.8s cubic-bezier(.25,.46,.45,.94);
     will-change:opacity;
   }
-  body.intro-fade #opening{
-    opacity:0;
-  }
-  #bg, #abyss{
-    position:fixed;inset:0;
-    width:100%;height:100%;
-    z-index:0;pointer-events:none;
-    display:block;
-  }
-  #abyss{ z-index:7; }
+  body.intro-fade #opening{opacity:0;}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+  #bg{z-index:0;}
+  #abyss{z-index:7;}
   .veil{
-    position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 0%, rgba(5,5,6,0.55) 58%, rgba(5,5,6,0.96) 100%);
+    position:fixed;inset:0;z-index:10;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 0%,rgba(5,5,6,.5) 56%,rgba(5,5,6,.97) 100%);
+  }
+  .scan{
+    position:fixed;inset:0;z-index:11;pointer-events:none;opacity:.22;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.045) 0 1px,transparent 1px 4px);
+    mix-blend-mode:soft-light;
   }
   .grain{
-    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.14;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    position:fixed;inset:0;z-index:12;pointer-events:none;opacity:.16;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
     mix-blend-mode:screen;
   }
-  #whiteout{
-    position:fixed;inset:0;z-index:3;pointer-events:none;
-    background:#e4e0d6;opacity:0;
-  }
-  #blackout{
-    position:fixed;inset:0;z-index:8;pointer-events:none;
-    background:#000;opacity:0;
-  }
   .topmark{
-    position:fixed;z-index:5;top:max(16px, env(safe-area-inset-top));left:18px;
-    font-family:"Courier New",monospace;
-    font-size:10px;letter-spacing:0.28em;color:#8f9394;opacity:0.45;
-    pointer-events:none;
+    position:fixed;z-index:50;top:max(16px,env(safe-area-inset-top));left:18px;
+    font-family:"Courier New",monospace;font-weight:700;font-size:10px;
+    letter-spacing:.28em;color:#aab1b5;opacity:.62;cursor:pointer;
+    user-select:none;-webkit-user-select:none;
   }
-  .topmark span{color:#a6afb5;}
-  main#track{
-    position:relative;z-index:4;
-    width:100%;
+  .topmark span{color:#c2ccd2;}
+  #soundbtn{
+    position:fixed;z-index:50;top:max(14px,env(safe-area-inset-top));right:16px;
+    background:transparent;border:1px solid rgba(180,190,195,.35);color:#aeb6ba;
+    width:34px;height:34px;border-radius:50%;font-size:11px;letter-spacing:.08em;
+    font-family:"Hiragino Mincho ProN",serif;cursor:pointer;opacity:.7;
   }
+  #soundbtn.on{background:#d8d5cc;color:#050506;border-color:#d8d5cc;}
+  #hint{
+    position:fixed;z-index:40;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);font-size:11px;letter-spacing:.45em;color:#9da3a5;
+    opacity:0;transition:opacity 1.6s ease;pointer-events:none;
+  }
+  #hint.show{opacity:.55;}
+  #toast{
+    position:fixed;z-index:90;left:50%;bottom:76px;transform:translateX(-50%);
+    max-width:84vw;padding:10px 14px;background:rgba(10,10,12,.88);
+    border:1px solid rgba(180,185,190,.28);color:#d6d3ca;font-size:12px;
+    line-height:1.6;letter-spacing:.05em;display:none;text-align:center;
+  }
+  #toast.show{display:block;}
+  main#track{position:relative;z-index:4;width:100%;}
   .scene{
-    position:relative;
-    width:100%;
-    padding:0 8vw;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
+    position:relative;width:100%;padding:0 8vw;
+    display:flex;flex-direction:column;justify-content:center;
   }
-  .s0{min-height:95vh;}
-  .s1{min-height:110vh;}
-  .s2{min-height:115vh;}
-  .s3{min-height:110vh;}
+  .s0{min-height:96vh;}
+  .s1{min-height:112vh;}
+  .s2{min-height:116vh;}
+  .s3{min-height:112vh;}
   .s4{min-height:120vh;}
   .s5{min-height:120vh;}
   .s6{min-height:120vh;}
-  .s7{min-height:110vh;}
-  .s8{min-height:115vh;}
-  #abyss-zone{
-    height:260vh;
-    width:100%;
-    pointer-events:none;
-  }
+  .s7{min-height:112vh;}
+  .s8{min-height:112vh;}
+  .s9{min-height:118vh;}
+  #abyss-zone{height:250vh;width:100%;pointer-events:none;}
   .line{
-    opacity:0;
-    transform:translateY(12px);
-    transition:opacity 2.2s cubic-bezier(.2,.7,.2,1), transform 2.4s cubic-bezier(.2,.7,.2,1);
+    opacity:0;transform:translateY(14px);
+    transition:opacity 2.2s cubic-bezier(.2,.7,.2,1),transform 2.5s cubic-bezier(.2,.7,.2,1);
     will-change:opacity,transform;
   }
   .scene.on .line{opacity:1;transform:translateY(0);}
   .line.d1{transition-delay:.25s;}
-  .line.d2{transition-delay:.65s;}
-  .line.d3{transition-delay:1.05s;}
-
-  .jp{
-    font-size:clamp(15px,3.9vw,19px);
-    line-height:2.25;
-    letter-spacing:0.08em;
-    color:#d8d5cb;
-    margin:0;
-  }
-  .jp.small{
-    font-size:clamp(13px,3.3vw,16px);
-    color:#b9b7af;
-    letter-spacing:0.12em;
-  }
-  .narrow{
-    max-width:15.5em;
-    line-height:2.6;
-    letter-spacing:0.18em;
-  }
-  .right{
-    margin-left:auto;
-    text-align:right;
-    max-width:16em;
-  }
-  .left-offset{
-    margin-left:6vw;
-    max-width:16.5em;
-  }
+  .line.d2{transition-delay:.7s;}
+  .line.d3{transition-delay:1.1s;}
+  .jp{font-size:clamp(15px,3.9vw,19px);line-height:2.25;letter-spacing:.08em;color:#e0ddd4;margin:0;}
+  .jp.small{font-size:clamp(13px,3.3vw,16px);color:#c7c5bd;letter-spacing:.12em;}
+  .jp.narrow{max-width:15.5em;line-height:2.65;letter-spacing:.18em;}
+  .jp.right{margin-left:auto;text-align:right;max-width:16em;}
+  .jp.left{margin-left:5vw;max-width:16.5em;}
   .miss{
-    font-family:"Courier New",monospace;
-    font-size:clamp(12px,3vw,15px);
-    letter-spacing:0.42em;
-    color:#9da9b2;
-    opacity:0.85;
-    margin:1.6em 0;
+    font-family:"Courier New",monospace;font-weight:700;
+    font-size:clamp(13px,3.2vw,16px);letter-spacing:.38em;color:#b7c3cb;margin:1.6em 0;
   }
-  .miss.right{margin-left:auto;}
-  .ether{
-    color:#8ea2b0;
-    letter-spacing:0.28em;
-  }
-  .pain{
-    color:#b8b3a7;
-    letter-spacing:0.34em;
-    line-height:2.8;
-    font-size:clamp(14px,3.6vw,18px);
-    margin:0.4em 0;
-  }
+  .miss.right{margin-left:auto;text-align:right;}
+  .ether{color:#9fb4c2;letter-spacing:.28em;}
+  .pain{color:#cfc9bc;letter-spacing:.34em;line-height:2.8;font-size:clamp(14px,3.6vw,18px);margin:.4em 0;}
   .twin{
-    display:flex;
-    justify-content:space-between;
-    gap:1.5em;
-    max-width:88vw;
-    color:#c2c0b7;
-    letter-spacing:0.24em;
-    font-size:clamp(13px,3.4vw,16px);
-    margin:0 0 1.8em;
+    display:flex;justify-content:space-between;gap:1.5em;max-width:88vw;
+    color:#d5d2c8;letter-spacing:.24em;font-size:clamp(13px,3.4vw,16px);margin:0 0 1.8em;
   }
-  .twin em{font-style:normal;color:#7b8790;}
-  .pause-mark{
-    opacity:0.18;
-    letter-spacing:0.7em;
-    color:#676b6c;
-    font-family:"Courier New",monospace;
-    font-size:11px;
-  }
+  .twin em{font-style:normal;color:#83909a;}
+  .pause-mark{opacity:.22;letter-spacing:.7em;color:#74797a;font-family:"Courier New",monospace;font-size:11px;}
   .final{
-    margin-top:10vh;
-    max-width:17em;
-    color:#d3d0c6;
-    letter-spacing:0.46em;
-    line-height:2.9;
-    font-size:clamp(15px,3.8vw,19px);
+    margin-top:10vh;max-width:17em;color:#ddd9ce;
+    letter-spacing:.46em;line-height:2.9;font-size:clamp(15px,3.8vw,19px);
   }
   .cursor{
-    display:inline-block;
-    width:0.45em;height:1em;
-    margin-left:0.35em;
-    vertical-align:-0.12em;
-    background:#8e8b82;
-    animation:blink 3.2s steps(1,end) infinite;
+    display:inline-block;width:.45em;height:1em;margin-left:.35em;vertical-align:-.12em;
+    background:#9c998f;animation:blink 3.2s steps(1,end) infinite;
   }
-  @keyframes blink{
-    0%,55%{opacity:0.75;}
-    56%,100%{opacity:0;}
-  }
-  @media (max-width:420px){
-    .scene{padding:0 9vw;}
-    .narrow{max-width:14.5em;}
-  }
+  @keyframes blink{0%,55%{opacity:.78;}56%,100%{opacity:0;}}
+  @media (max-width:420px){.scene{padding:0 9vw;}.jp.narrow{max-width:14.5em;}}
 </style>
 </head>
 <body class="intro">
 <div id="opening" aria-hidden="true"></div>
-
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="abyss" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-<div id="whiteout" aria-hidden="true"></div>
-<div id="blackout" aria-hidden="true"></div>
-<div class="topmark">石の裏 <span>/ C†</span></div>
+<div class="topmark" id="brand">石の裏 <span>/ C†</span></div>
+<button id="soundbtn" type="button" aria-label="sound">音</button>
+<div id="hint">下へ</div>
+<div id="toast" role="status"></div>
 
 <main id="track">
   <section class="scene s0">
     <p class="line jp small">イヤホンの線は、もうひとつの世界と繋がっている。</p>
   </section>
-
   <section class="scene s1">
-    <p class="line jp left-offset">私は道を歩く。冬の陽射しが顔に落ちて、ごうごうと吹く冷たい風が、長い髪を乱していく。</p>
+    <p class="line jp left">私は道を歩く。冬の陽射しが顔に落ちて、ごうごうと吹く冷たい風が、長い髪を乱していく。</p>
   </section>
-
   <section class="scene s2">
     <p class="line miss d1">I miss you.</p>
     <p class="line jp narrow d2">かつて愛した人たち、私を愛してくれた人たち。</p>
   </section>
-
   <section class="scene s3">
     <p class="line miss right d1">I miss you.</p>
-    <p class="line jp left-offset d2">私は煙草に火をつけ、こんな歌を聴きながら、あの<span class="ether">エーテル</span>の世界を探している。</p>
+    <p class="line jp left d2">私は煙草に火をつけ、こんな歌を聴きながら、あの<span class="ether">エーテル</span>の世界を探している。</p>
   </section>
-
   <section class="scene s4">
     <p class="line jp narrow d1">私は不幸で、それでいて同時に幸福でもある。</p>
   </section>
-
   <section class="scene s5">
     <p class="line jp small d1">かつての友人や恋人たちが元気になっていくのを見る。</p>
     <p class="line jp small d2">彼らの暮らしはどんどん良くなっていく。</p>
     <p class="line jp small right d3">それを見て、私は幸福に思う。</p>
   </section>
-
   <section class="scene s6">
     <p class="line twin d1"><span>不幸</span><em>/</em><span>幸福</span></p>
     <p class="line pain d2">不幸なのは、私がまだ幸福ではないということだ。</p>
     <p class="line jp narrow d3">けれど、もう幸福になりたいとも思わない。</p>
   </section>
-
   <section class="scene s7">
-    <p class="line pause-mark">—</p>
+    <p class="line jp small d1">石の裏に、まだ息が残っている。</p>
+    <p class="line jp narrow d2">名前は引き伸ばされ、歪み、醜くなり、一部は見えなくなる。</p>
   </section>
-
   <section class="scene s8">
+    <p class="line jp small d1">エーテルは終わらない。ただ、ここで途切れる。</p>
+    <p class="line pain d2">人間は飛べない、けれど落ちることはできる。</p>
+  </section>
+  <section class="scene s9">
     <p class="line final">残りの人生で、<br>この痛みを噛みしめて生きていく。<span class="cursor" aria-hidden="true"></span></p>
   </section>
-
   <div id="abyss-zone" aria-hidden="true"></div>
 </main>
 
 <script>
 (function(){
-  const bgCanvas = document.getElementById('bg');
-  const bgCtx = bgCanvas.getContext('2d');
-  const abyssCanvas = document.getElementById('abyss');
-  const abyssCtx = abyssCanvas.getContext('2d');
-  const whiteout = document.getElementById('whiteout');
-  const blackout = document.getElementById('blackout');
-  const opening = document.getElementById('opening');
-  const scenes = Array.from(document.querySelectorAll('.scene'));
-  const abyssZone = document.getElementById('abyss-zone');
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  'use strict';
 
-  let W = window.innerWidth, H = window.innerHeight;
-  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const bgCanvas=document.getElementById('bg'), bgCtx=bgCanvas.getContext('2d');
+  const abyssCanvas=document.getElementById('abyss'), abyssCtx=abyssCanvas.getContext('2d');
+  const opening=document.getElementById('opening');
+  const brand=document.getElementById('brand');
+  const soundbtn=document.getElementById('soundbtn');
+  const hint=document.getElementById('hint');
+  const toastEl=document.getElementById('toast');
+  const scenes=Array.from(document.querySelectorAll('.scene'));
+  const abyssZone=document.getElementById('abyss-zone');
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W=0,H=0,DPR=1;
+
+  // ===== 1.5MB 腐烂内核 =====
+  const ARCHIVE_SIZE=1024*1024+512*1024; // 1.5MB
+  const ARCHIVE=new Uint8Array(ARCHIVE_SIZE);
+  (function fillArchive(){
+    let s=0x9e3779b9;
+    for(let i=0;i<ARCHIVE_SIZE;i++){
+      s^=s<<13; s^=s>>>17; s^=s<<5;
+      ARCHIVE[i]=s&255;
+    }
+  })();
+
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const hash=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
+  const smooth=t=>t*t*(3-2*t);
+  const mixc=(a,b,t)=>`rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+
+  const STATE={
+    intro:true, scrollP:0, abyssP:0,
+    falling:false, fallStart:0, redirected:false,
+    inv:0, lastSoundUpdate:0
+  };
+  const FALL_DURATION=40; // 40秒
+
+  function toast(msg,ms){
+    toastEl.textContent=msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t=setTimeout(()=>toastEl.classList.remove('show'),ms||4200);
+  }
 
   function resize(){
-    W = window.innerWidth;
-    H = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    [bgCanvas, abyssCanvas].forEach(c=>{
-      c.width = Math.floor(W * DPR);
-      c.height = Math.floor(H * DPR);
-      c.style.width = W + 'px';
-      c.style.height = H + 'px';
+    W=window.innerWidth; H=window.innerHeight;
+    DPR=Math.min(window.devicePixelRatio||1,1.75);
+    [bgCanvas,abyssCanvas].forEach(c=>{
+      c.width=Math.floor(W*DPR); c.height=Math.floor(H*DPR);
+      c.style.width=W+'px'; c.style.height=H+'px';
     });
     bgCtx.setTransform(DPR,0,0,DPR,0,0);
     abyssCtx.setTransform(DPR,0,0,DPR,0,0);
   }
   resize();
-  window.addEventListener('resize', resize, {passive:true});
+  window.addEventListener('resize',()=>{resize(); buildGrid(); updateScroll();},{passive:true});
 
-  // 开场：刺眼白光慢慢暗下去，文字逐渐浮现
-  const introLockMs = reduced ? 900 : 4700;
-  if(!reduced){
-    opening.style.transitionDuration = '4.4s';
-  } else {
-    opening.style.transitionDuration = '0.8s';
+  // ===== 预渲染粗体文字精灵 =====
+  function makeSprite(text,px,color,weight,family,pad){
+    const c=document.createElement('canvas');
+    const x=c.getContext('2d');
+    const font=`${weight||700} ${px}px ${family||'"Courier New",monospace'}`;
+    x.font=font;
+    const w=Math.ceil(x.measureText(text).width)+(pad||10)*2;
+    const h=Math.ceil(px*1.35)+(pad||10)*2;
+    c.width=w; c.height=h;
+    x.font=font; x.textBaseline='middle'; x.textAlign='left';
+    x.fillStyle=color; x.fillText(text,(pad||10),h/2+1);
+    return c;
+  }
+  function makeSet(arr,px,color,family){
+    return arr.map(t=>makeSprite(t,px,color,700,family,8));
   }
 
-  function beginIntro(){
-    window.scrollTo(0, 0);
-    requestAnimationFrame(()=>{
-      requestAnimationFrame(()=>{
-        setTimeout(()=>{
-          document.body.classList.add('intro-fade');
-        }, reduced ? 80 : 420);
-      });
-    });
+  const MISS_PHRASES=['I miss you.','I miss you.','I miss you.','I      miss      you.','I m ss  u','miss you','I miss  u','miss','u'];
+  const missWhite=makeSet(MISS_PHRASES,18,'#f2efe6');
+  const missBlack=makeSet(MISS_PHRASES,18,'#050506');
 
-    if(reduced){
-      opening.style.transitionDuration = '0.75s';
-    }
+  const NAME_POOL=['石の裏','エーテル','C†','404','I miss you.','絶対に生きてやる。','名前','影','雨','冬','飽和','この痛み'];
+  const nameWhite=makeSet(NAME_POOL,16,'#ebe8df','"Hiragino Mincho ProN","Yu Mincho","Songti SC",serif');
+  const nameBlack=makeSet(NAME_POOL,16,'#050506','"Hiragino Mincho ProN","Yu Mincho","Songti SC",serif');
 
-    setTimeout(()=>{
-      scenes[0].classList.add('on');
-    }, reduced ? 300 : 1900);
+  const mainWhite=makeSprite('この痛みを抱えて生きていく。',24,'#f2efe6',700,'"Hiragino Mincho ProN","Yu Mincho","Songti SC",serif',12);
+  const mainBlack=makeSprite('この痛みを抱えて生きていく。',24,'#050506',700,'"Hiragino Mincho ProN","Yu Mincho","Songti SC",serif',12);
 
-    setTimeout(()=>{
-      document.documentElement.classList.remove('intro');
-      document.body.classList.remove('intro');
-      opening.style.display = 'none';
-      updateScroll();
-    }, introLockMs);
-  }
-
-  if(document.readyState === 'complete'){
-    beginIntro();
-  } else {
-    window.addEventListener('load', beginIntro, {once:true});
-  }
-
-  // 开场锁屏期间不允许滑动
-  function blockIntroScroll(e){
-    if(document.body.classList.contains('intro') && e.cancelable){
-      e.preventDefault();
-    }
-  }
-  window.addEventListener('touchmove', blockIntroScroll, {passive:false});
-
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting) e.target.classList.add('on');
-    });
-  }, {threshold:0.25});
-  scenes.forEach(s=>io.observe(s));
-
-  function hash(n){
-    let x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-    return x - Math.floor(x);
-  }
-  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-
-  const phrases = [
-    "I miss you.",
-    "I miss you.",
-    "I miss you.",
-    "I      miss      you.",
-    "I m ss  u",
-    "miss you",
-    "I miss  u",
-    "miss",
-    "u"
+  const QUOTES=[
+    'この痛みを抱えて生きていく。',
+    '健康も、期待も、生きる気力も失った。',
+    'それでも、私は自由な魂を持っている。',
+    '絶対に生きてやる。',
+    '影から出てきたから私は悪くない。',
+    '人間は飛べない、けれど落ちることはできる。',
+    'エーテルが終わる場所、ここ。',
+    '名前は引き伸ばされ、歪み、醜くなり、一部は見えなくなる。',
+    '不幸なのは、私がまだ幸福ではないということだ。',
+    'けれど、もう幸福になりたいとも思わない。',
+    '石の裏に、まだ息が残っている。',
+    'それでも、まだ終わらない。'
   ];
 
-  let items = [];
+  // ===== 背景矩阵 =====
+  let gridItems=[];
   function buildGrid(){
-    items = [];
-    const cols = W < 520 ? 5 : 7;
-    const rows = 22;
-    const colW = W / cols;
-    const rowH = H / rows;
-    let idx = 0;
+    gridItems=[];
+    const cols=W<520?5:7, rows=20, colW=W/cols, rowH=H/rows;
+    let idx=0;
     for(let r=0;r<rows;r++){
       for(let c=0;c<cols;c++){
         idx++;
-        const h1 = hash(idx*3.17);
-        const h2 = hash(idx*7.31 + 2);
-        const h3 = hash(idx*11.73 + 5);
-        items.push({
-          baseX: c*colW + (h1 - .5)*colW*.85,
-          baseY: r*rowH + (h2 - .5)*rowH*.85,
-          h: h1, h2, h3, idx
+        const h1=hash(idx*3.17), h2=hash(idx*7.31+2), h3=hash(idx*11.73+5);
+        gridItems.push({
+          bx:c*colW+(h1-.5)*colW*.86,
+          by:r*rowH+(h2-.5)*rowH*.86,
+          h:h1,h2,h3,idx
         });
       }
     }
   }
   buildGrid();
-  window.addEventListener('resize', ()=>{ resize(); buildGrid(); }, {passive:true});
 
-  let scrollP = 0;
-  let abyssP = 0;
-  let scrollYNow = 0;
-
-  function updateScroll(){
-    if(document.body.classList.contains('intro')) return;
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    scrollYNow = window.scrollY || window.pageYOffset || 0;
-    scrollP = clamp(scrollYNow / max, 0, 1);
-
-    const rect = abyssZone.getBoundingClientRect();
-    const startLine = H * 0.72;
-    const usable = Math.max(1, rect.height - H * 0.25);
-    abyssP = clamp((startLine - rect.top) / usable, 0, 1);
-
-    let wo = 0;
-    if(scrollP > 0.58 && scrollP < 0.76){
-      const t = (scrollP - 0.58) / 0.18;
-      wo = Math.sin(t * Math.PI) * 0.05;
-    }
-    whiteout.style.opacity = wo.toFixed(3);
-
-    let bo = 0;
-    if(scrollP > 0.80 && scrollP < 0.87){
-      bo = Math.sin(((scrollP - 0.80) / 0.07) * Math.PI) * 0.92;
-    }
-    blackout.style.opacity = clamp(bo, 0, 1).toFixed(3);
-
-    if(abyssP >= 0.62 && !falling && !redirected){
-      startFall();
-    }
-  }
-
+  let scrollYNow=0;
   function densityAt(p){
-    if(p < 0.42) return 0.05 + (p/0.42)*0.15;
-    if(p < 0.74){
-      const t = (p - 0.42) / 0.32;
-      return 0.20 + Math.pow(t, 1.7) * 0.70;
-    }
-    if(p < 0.82) return 0.90 * (1 - (p-0.74)/0.08);
-    if(p < 0.88) return 0;
-    return 0.04;
+    if(p<0.42) return .08+(p/0.42)*.22;
+    if(p<0.78) return .30+Math.pow((p-0.42)/0.36,1.5)*.62;
+    if(p<0.88) return .92-(p-0.78)*4.2;
+    return .08;
   }
   function alphaAt(p){
-    if(p < 0.74) return 0.06 + Math.min(0.24, p*0.28);
-    if(p < 0.82) return 0.22 * (1 - (p-0.74)/0.08);
-    if(p < 0.88) return 0;
-    return 0.03;
+    if(p<0.78) return .10+Math.min(.42,p*.55);
+    if(p<0.88) return .5*(1-(p-0.78)/0.10);
+    return .06;
   }
 
-  let converge = [];
-  let convergeReady = false;
-  let falling = false;
-  let fallStart = 0;
-  let redirected = false;
+  // ===== 收敛 / 下坠 =====
+  let convergers=[], convergeReady=false;
+  let debris=[];
+  let fallingInit=false;
 
   function initConverge(){
-    convergeReady = true;
-    converge = [];
-    const count = reduced ? 45 : 110;
+    convergeReady=true; convergers=[];
+    const count=reduced?46:124;
     for(let i=0;i<count;i++){
-      const edge = i % 4;
-      const h = hash(i*13.7 + 1);
-      const h2 = hash(i*4.3 + 7);
-      const h3 = hash(i*9.1 + 3);
-      converge.push({
+      const edge=i%4;
+      const h=hash(i*13.7+1), h2=hash(i*4.3+7), h3=hash(i*9.1+3);
+      convergers.push({
         edge,
-        u: h,
-        p: hash(i*2.1) * 0.85,
-        speed: 0.55 + h2 * 0.9,
-        size: 10 + h3 * 7,
-        ox: (h2 - 0.5) * 0.36,
-        oy: (h3 - 0.5) * 0.34,
-        rot: (h - 0.5) * 0.18,
-        vx: (h2 - 0.5) * 0.8,
-        vy: (h3 - 0.5) * 0.8,
-        alphaSeed: 0.5 + h * 0.5,
+        u:h,
+        delay:hash(i*2.1)*.26,
+        speed:.55+h2*.75,
+        ox:(h2-.5)*.42,
+        oy:(h3-.5)*.38,
+        alpha:.55+h*.45,
+        size:.85+h3*.38,
+        sprite:Math.floor(h*MISS_PHRASES.length),
+        p:0,
         i
       });
     }
   }
 
-  function lockScreen(){
-    document.documentElement.classList.add('locked');
-    document.body.classList.add('locked');
-    window.scrollTo(0, document.documentElement.scrollHeight);
+  function initDebris(){
+    fallingInit=true; debris=[];
+    const count=reduced?45:96;
+    for(let i=0;i<count;i++){
+      const h=hash(i*21.7+4), h2=hash(i*5.9+1), h3=hash(i*11.1+8);
+      debris.push({
+        x:h*W, y:h2*H,
+        speed:.55+h3*2.4,
+        stretch:1.4+h2*4.5,
+        size:.72+h*.7,
+        alpha:.3+h3*.55,
+        idx:Math.floor(h3*NAME_POOL.length)
+      });
+    }
   }
 
   function blockInput(e){
-    if(falling && e.cancelable) e.preventDefault();
+    if((STATE.intro||STATE.falling)&&e.cancelable) e.preventDefault();
   }
-  window.addEventListener('touchmove', blockInput, {passive:false});
-  window.addEventListener('wheel', blockInput, {passive:false});
+  window.addEventListener('touchmove',blockInput,{passive:false});
+  window.addEventListener('wheel',blockInput,{passive:false});
+
+  function lockScreen(){
+    document.documentElement.classList.add('locked');
+    document.body.classList.add('locked');
+    window.scrollTo(0,document.documentElement.scrollHeight);
+  }
 
   function startFall(){
-    falling = true;
-    fallStart = performance.now();
+    if(STATE.falling) return;
+    STATE.falling=true;
+    STATE.fallStart=performance.now();
     if(!convergeReady) initConverge();
+    if(!fallingInit) initDebris();
     lockScreen();
+    hint.classList.remove('show');
+    document.documentElement.classList.add('locked');
+    document.body.classList.add('locked');
   }
 
   function go404(){
-    if(redirected) return;
-    redirected = true;
-    const base = location.href.endsWith('/') ? location.href : location.href + '/';
-    location.replace(base + '404');
+    if(STATE.redirected) return;
+    STATE.redirected=true;
+    stopAudio();
+    let target='404';
+    try{
+      const u=new URL(location.href);
+      const base=u.pathname.endsWith('/')?u.pathname:u.pathname+'/';
+      target=u.origin+base+'404';
+    }catch(e){
+      target=location.href.replace(/\/?$/,'/')+'404';
+    }
+    setTimeout(()=>location.replace(target),60);
   }
 
-  let lastDraw = 0;
-  let phase = 0;
+  function updateScroll(){
+    if(STATE.intro) return;
+    const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+    scrollYNow=window.scrollY||window.pageYOffset||0;
+    STATE.scrollP=clamp(scrollYNow/max,0,1);
+    const rect=abyssZone.getBoundingClientRect();
+    const startLine=H*0.72;
+    const usable=Math.max(1,rect.height-H*.22);
+    STATE.abyssP=clamp((startLine-rect.top)/usable,0,1);
 
-  function draw(ts){
-    requestAnimationFrame(draw);
-    if(ts - lastDraw < 33) return;
-    lastDraw = ts;
-    phase += 0.012;
+    if(STATE.abyssP>=0.58 && !STATE.falling) startFall();
+    if(STATE.scrollP>0.04) hint.classList.remove('show');
+  }
+  window.addEventListener('scroll',updateScroll,{passive:true});
 
-    // 上半部矩阵
-    bgCtx.clearRect(0,0,W,H);
-    const p = scrollP;
-    const density = densityAt(p);
-    const baseAlpha = alphaAt(p);
-    if(density > 0.001 && !document.body.classList.contains('intro')){
-      const driftY = (scrollYNow * 0.12) % 80;
-      const driftX = Math.sin(phase * 0.4) * 3;
-      bgCtx.textBaseline = 'middle';
-      bgCtx.font = '12px "Courier New", monospace';
-      const t = ts * 0.001;
+  // ===== 开场白光 =====
+  function beginIntro(){
+    window.scrollTo(0,0);
+    setTimeout(()=>document.body.classList.add('intro-fade'),reduced?80:420);
+    setTimeout(()=>{
+      document.documentElement.classList.remove('intro');
+      document.body.classList.remove('intro');
+      opening.style.display='none';
+      STATE.intro=false;
+      updateScroll();
+      hint.classList.add('show');
+    },reduced?1000:5200);
+    setTimeout(()=>scenes[0].classList.add('on'),reduced?350:1800);
+  }
 
-      for(const it of items){
-        if(it.h > density) continue;
-        const brokenBias = p > 0.52 ? (p - 0.52) / 0.22 : 0;
-        let pi = 0;
-        const r = it.h2;
-        if(r < 0.58 - brokenBias*0.35) pi = 0;
-        else if(r < 0.72) pi = 1;
-        else if(r < 0.82) pi = 3;
-        else if(r < 0.90) pi = 4;
-        else if(r < 0.95) pi = 5;
-        else if(r < 0.975) pi = 6;
-        else if(r < 0.992) pi = 7;
-        else pi = 8;
+  if(document.readyState==='complete') beginIntro();
+  else window.addEventListener('load',beginIntro,{once:true});
 
-        const x = it.baseX + driftX + Math.sin(t + it.idx)*1.2;
-        const y = (it.baseY - driftY + H*2) % H;
-        const a = baseAlpha * (0.55 + it.h3 * 0.7);
-        bgCtx.save();
-        bgCtx.globalAlpha = clamp(a, 0, 0.85);
-        bgCtx.fillStyle = (it.h3 > 0.82) ? "#9eabb4" : "#d8d6cf";
-        bgCtx.fillText(phrases[pi], x, y);
-        bgCtx.restore();
-      }
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting) e.target.classList.add('on');});
+  },{threshold:.22});
+  scenes.forEach(s=>io.observe(s));
+
+  // ===== 声音（程序化） =====
+  let AC=null, AN=null;
+  function startAudio(){
+    if(AC) return;
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) return;
+    AC=new Ctx();
+    const master=AC.createGain(); master.gain.value=.0001; master.connect(AC.destination);
+
+    const len=Math.floor(AC.sampleRate*3.2);
+    const buf=AC.createBuffer(1,len,AC.sampleRate);
+    const d=buf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<len;i++){
+      const w=Math.random()*2-1;
+      last=(last+.02*w)/1.02;
+      d[i]=last*3.2;
     }
+    const ns=AC.createBufferSource(); ns.buffer=buf; ns.loop=true;
+    const nf=AC.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=330; nf.Q.value=.8;
+    const ng=AC.createGain(); ng.gain.value=.16;
+    ns.connect(nf).connect(ng).connect(master); ns.start();
 
-    // 下半部：汇聚 / 下坠
+    const o1=AC.createOscillator(); o1.type='sine'; o1.frequency.value=48;
+    const g1=AC.createGain(); g1.gain.value=.06; o1.connect(g1).connect(master); o1.start();
+    const lfo=AC.createOscillator(); lfo.frequency.value=1.05;
+    const lg=AC.createGain(); lg.gain.value=.03; lfo.connect(lg).connect(g1.gain); lfo.start();
+
+    const o2=AC.createOscillator(); o2.type='sawtooth'; o2.frequency.value=73.42;
+    const pf=AC.createBiquadFilter(); pf.type='lowpass'; pf.frequency.value=180;
+    const g2=AC.createGain(); g2.gain.value=.017; o2.connect(pf).connect(g2).connect(master); o2.start();
+
+    const o3=AC.createOscillator(); o3.type='triangle'; o3.frequency.value=110.3;
+    const g3=AC.createGain(); g3.gain.value=.012; o3.connect(g3).connect(master); o3.start();
+
+    master.gain.exponentialRampToValueAtTime(.11,AC.currentTime+3.5);
+    AN={master,nf,ng,g1,o1,o2,o3,lfo};
+  }
+  function stopAudio(){
+    if(!AC||!AN) return;
+    try{
+      const t=AC.currentTime;
+      AN.master.gain.cancelScheduledValues(t);
+      AN.master.gain.setTargetAtTime(.0001,t,.08);
+      const ctx=AC;
+      AC=null; AN=null;
+      setTimeout(()=>{try{ctx.close();}catch(e){}},600);
+    }catch(e){}
+  }
+  function updateAudio(ftSec){
+    if(!AC||!AN) return;
+    const t=performance.now();
+    if(t-STATE.lastSoundUpdate<160) return;
+    STATE.lastSoundUpdate=t;
+    try{
+      AN.nf.frequency.setTargetAtTime(330+Math.min(1900,ftSec*95),AC.currentTime,.18);
+      AN.ng.gain.setTargetAtTime(.16+Math.min(.17,ftSec*.007),AC.currentTime,.22);
+      AN.g1.gain.setTargetAtTime(.06+Math.min(.09,ftSec*.0035),AC.currentTime,.15);
+    }catch(e){}
+  }
+  soundbtn.addEventListener('click',()=>{
+    if(AC){stopAudio();soundbtn.textContent='音';soundbtn.classList.remove('on');}
+    else{startAudio();soundbtn.textContent='静';soundbtn.classList.add('on');}
+  });
+
+  // ===== 渲染 =====
+  function drawBg(ts){
+    bgCtx.clearRect(0,0,W,H);
+    if(STATE.intro) return;
+    const p=STATE.scrollP;
+    const density=densityAt(p);
+    const baseAlpha=alphaAt(p);
+    if(density<=.002) return;
+
+    const driftY=(scrollYNow*.12)%90;
+    const t=ts*.001;
+    bgCtx.textBaseline='middle';
+    bgCtx.textAlign='left';
+    bgCtx.font='700 12px "Courier New",monospace';
+
+    for(const it of gridItems){
+      if(it.h>density) continue;
+      let pi=0;
+      const r=it.h2;
+      if(r<.58) pi=0; else if(r<.72) pi=1; else if(r<.82) pi=3;
+      else if(r<.90) pi=4; else if(r<.95) pi=5; else if(r<.975) pi=6;
+      else if(r<.992) pi=7; else pi=8;
+      const x=it.bx+Math.sin(t*.55+it.idx)*2.2;
+      const y=(it.by-driftY+H*2)%H;
+      const a=clamp(baseAlpha*(.58+it.h3*.65),0,.86);
+      bgCtx.save();
+      bgCtx.globalAlpha=a;
+      bgCtx.fillStyle=it.h3>.82?'#aab6bf':'#e0ddd4';
+      bgCtx.fillText(MISS_PHRASES[pi],x,y);
+      bgCtx.restore();
+    }
+  }
+
+  function edgeStart(edge,u){
+    if(edge===0) return [u*W,-26];
+    if(edge===1) return [u*W,H+26];
+    if(edge===2) return [-120,u*H];
+    return [W+120,u*H];
+  }
+
+  function drawSprite(img,x,y,scale,alpha){
+    const w=img.width*scale, h=img.height*scale;
+    abyssCtx.globalAlpha=alpha;
+    abyssCtx.drawImage(img,x-w/2,y-h/2,w,h);
+  }
+
+  function drawAbyss(ts){
     abyssCtx.clearRect(0,0,W,H);
-    if(abyssP > 0.01 || falling){
+    if(STATE.intro) return;
+
+    if(!STATE.falling){
+      if(STATE.abyssP<=.008) return;
       if(!convergeReady) initConverge();
-      const ft = falling ? (ts - fallStart) : 0;
-      const ftSec = ft / 1000;
-      const invert = falling && !reduced && (Math.floor(ft / 235) % 2 === 1);
+      const p=STATE.abyssP;
+      abyssCtx.fillStyle=`rgba(5,5,6,${clamp(p*.96,0,.96)})`;
+      abyssCtx.fillRect(0,0,W,H);
 
-      if(falling){
-        abyssCtx.fillStyle = invert ? '#e6e2d8' : '#050506';
-        abyssCtx.fillRect(0,0,W,H);
-      } else {
-        abyssCtx.fillStyle = `rgba(5,5,6,${clamp(abyssP * 0.92, 0, 0.92)})`;
-        abyssCtx.fillRect(0,0,W,H);
+      const prog=clamp(p/.58,0,1);
+      abyssCtx.textBaseline='middle'; abyssCtx.textAlign='center';
+      for(const q of convergers){
+        const travel=clamp(prog*1.22-q.delay,0,1);
+        if(travel<=0) continue;
+        const eased=Math.pow(travel,1.22);
+        const [sx,sy]=edgeStart(q.edge,q.u);
+        const tx=W*(.5+q.ox*(.55-.32*p));
+        const ty=H*(.5+q.oy*(.55-.32*p));
+        const x=lerp(sx,tx,eased), y=lerp(sy,ty,eased);
+        const sc=(.95+travel*.35)*q.size;
+        const a=clamp((.18+p*1.05)*q.alpha*travel,0,.96);
+        const img=missWhite[q.sprite];
+        drawSprite(img,x,y,sc,a);
       }
-
-      const mainColor = invert ? '#050506' : '#f0ede4';
-      const subColor  = invert ? '#161616' : '#c9c6bc';
-
-      const fallFactor = falling ? (1.2 + Math.pow(ftSec, 2.2) * 3.6) : (0.55 + abyssP * 1.1);
-      const fallY = falling ? Math.pow(ftSec, 2.15) * 280 : 0;
-      const jitterX = falling && !reduced ? (Math.random()-0.5) * (3 + ftSec*5) : 0;
-      const zoom = falling ? 1 + Math.pow(ftSec, 1.7) * 0.12 : 1 + abyssP * 0.08;
-
-      abyssCtx.textBaseline = 'middle';
-      abyssCtx.textAlign = 'center';
-
-      for(const q of converge){
-        q.p += 0.011 * q.speed * fallFactor;
-        if(q.p > 1.35){
-          q.p = 0;
-          q.u = hash(q.i * 17.3 + ts * 0.0007);
-          q.edge = (q.edge + 1 + Math.floor(hash(q.i + ts*0.001)*2)) % 4;
-        }
-        const travel = clamp(q.p, 0, 1.35);
-        const eased = travel <= 1 ? Math.pow(travel, 1.42) : 1 + (travel - 1) * 1.9;
-
-        let sx, sy;
-        if(q.edge === 0){ sx = q.u * W; sy = -30; }
-        else if(q.edge === 1){ sx = q.u * W; sy = H + 30; }
-        else if(q.edge === 2){ sx = -40; sy = q.u * H; }
-        else { sx = W + 40; sy = q.u * H; }
-
-        const tx = W * (0.5 + q.ox * (0.4 + abyssP * 0.6));
-        const ty = H * (0.5 + q.oy * (0.4 + abyssP * 0.6));
-
-        let x = sx + (tx - sx) * eased + jitterX;
-        let y = sy + (ty - sy) * eased + fallY * (0.7 + q.alphaSeed * 0.6);
-
-        const clarity = falling
-          ? clamp(0.55 + ftSec * 0.35, 0, 1)
-          : clamp((abyssP * 1.35) - (1 - travel) * 0.38, 0, 1);
-
-        const alpha = clamp(clarity * (0.45 + abyssP * 0.55) * q.alphaSeed, 0, 0.96);
-        const fontSize = q.size * (0.9 + travel * 0.55 + (falling ? ftSec * 0.55 : abyssP * 0.35));
-
+      // 裂缝
+      if(prog>.55){
         abyssCtx.save();
-        abyssCtx.globalAlpha = alpha;
-        abyssCtx.fillStyle = q.i % 3 === 0 ? subColor : mainColor;
-        abyssCtx.translate(x, y);
-        abyssCtx.rotate(q.rot * (0.4 + travel));
-        abyssCtx.scale(zoom, zoom);
-        abyssCtx.font = `${fontSize.toFixed(1)}px "Courier New", monospace`;
-        abyssCtx.fillText('I miss you.', 0, 0);
+        abyssCtx.globalAlpha=(prog-.55)*1.6;
+        abyssCtx.strokeStyle='rgba(230,226,218,.22)';
+        abyssCtx.lineWidth=1;
+        for(let i=0;i<10;i++){
+          const y=H*(.15+.08*i)+Math.sin(ts*.001+i)*10;
+          abyssCtx.beginPath();
+          abyssCtx.moveTo(W*(.12+.07*(i%4)),y);
+          abyssCtx.lineTo(W*(.52+.04*(i%3)),y+12);
+          abyssCtx.lineTo(W*(.88-.06*(i%5)),y-6);
+          abyssCtx.stroke();
+        }
         abyssCtx.restore();
       }
+      return;
+    }
 
-      if(falling){
-        const line = 'この痛みを抱えて生きていく。';
-        const cols = 3;
-        const rows = 12;
-        const t = ts * 0.001;
-        abyssCtx.textAlign = 'center';
+    // ===== 下坠 =====
+    const ftSec=(ts-STATE.fallStart)/1000;
+    updateAudio(ftSec);
 
-        for(let c=0;c<cols;c++){
-          for(let r=0;r<rows;r++){
-            const baseX = W * (0.18 + c * 0.32) + Math.sin(t*1.4 + r*0.6 + c)*8 + jitterX;
-            const cycle = H * 1.35;
-            let y = ((r / rows) * cycle + fallY * (0.55 + (c%2)*0.25)) % cycle - H*0.25;
-            y = y + Math.sin(t*2 + c)*10;
+    let inv=0;
+    if(!reduced){
+      const wave=.5-.5*Math.cos(ftSec*Math.PI/1.38);
+      inv=wave*.92;
+    }
+    STATE.inv=inv;
+    const themeLight=inv>.5;
 
-            const pulse = 0.58 + 0.42 * Math.sin(t * 8 + r * 0.9 + c * 1.7);
-            const alpha = clamp((0.34 + ftSec * 0.22) * pulse, 0, 0.95);
-            const size = 13 + (r % 3) * 4 + ftSec * 3.2;
+    const bgCol=mixc([5,5,6],[235,231,221],inv);
+    abyssCtx.fillStyle=bgCol;
+    abyssCtx.fillRect(0,0,W,H);
 
-            abyssCtx.save();
-            abyssCtx.globalAlpha = alpha;
-            abyssCtx.fillStyle = (c + r) % 2 === 0 ? mainColor : subColor;
-            abyssCtx.translate(baseX, y);
-            abyssCtx.rotate((c%2===0 ? 1 : -1) * 0.025 + Math.sin(t*2+r)*0.01);
-            abyssCtx.font = `${size.toFixed(1)}px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif`;
-            abyssCtx.fillText(line, 0, 0);
-            abyssCtx.restore();
-          }
-        }
+    const mainCol=themeLight?'#050506':'#f4f1e8';
+    const subCol=themeLight?'rgba(5,5,6,.55)':'rgba(220,217,208,.55)';
+
+    abyssCtx.save();
+    abyssCtx.globalCompositeOperation='source-over';
+
+    // 隧道
+    const cx=W*.5, cy=H*.5+Math.sin(ftSec*.55)*H*.035;
+    for(let k=0;k<24;k++){
+      const z=((k+(ftSec*1.5)%1)/24);
+      const s=(1-z)*Math.min(W,H)*1.22+12;
+      abyssCtx.strokeStyle=themeLight
+        ?`rgba(5,5,6,${.06+.18*z})`
+        :`rgba(235,231,220,${.05+.15*z})`;
+      abyssCtx.lineWidth=1;
+      abyssCtx.strokeRect(cx-s,cy-s*.62,s*2,s*1.24);
+    }
+
+    // 名字碎片，水平拉长
+    if(!fallingInit) initDebris();
+    const dt=1/30;
+    abyssCtx.textBaseline='middle'; abyssCtx.textAlign='center';
+    for(const q of debris){
+      q.y += q.speed*(150+ftSec*24)*dt;
+      if(q.y>H+90){ q.y=-90; q.x=hash(q.speed*7+ftSec)*W; }
+      const sx=q.stretch*(1+Math.min(2.4,ftSec*.055));
+      const img=(themeLight?nameBlack:nameWhite)[q.idx];
+      const scale=q.size*(.9+Math.min(1,ftSec*.02));
+      const w=img.width*scale, h=img.height*scale;
+      abyssCtx.save();
+      abyssCtx.globalAlpha=clamp(q.alpha*(.45+ftSec*.014),0,.8);
+      abyssCtx.translate(q.x,q.y);
+      abyssCtx.scale(sx,1);
+      abyssCtx.drawImage(img,-w/2,-h/2,w,h);
+      abyssCtx.restore();
+    }
+
+    // I miss you. 从四边直线冲向中心
+    const imgSet=themeLight?missBlack:missWhite;
+    abyssCtx.textBaseline='middle'; abyssCtx.textAlign='center';
+    for(const q of convergers){
+      q.p += (.011+Math.min(.025,ftSec*.00065))*q.speed;
+      if(q.p>1.32){
+        q.p=0;
+        q.edge=(q.edge+1+Math.floor(hash(q.i+ftSec)*2))%4;
+        q.u=hash(q.i*17.3+ftSec*.37);
       }
+      const travel=clamp(q.p,0,1.32);
+      const eased=travel<=1?Math.pow(travel,1.28):1+(travel-1)*1.75;
+      const [sx,sy]=edgeStart(q.edge,q.u);
+      const tx=W*(.5+q.ox*(.42+.15*Math.sin(ftSec*.7+q.i)));
+      const ty=H*(.5+q.oy*(.42+.15*Math.cos(ftSec*.6+q.i)));
+      const x=lerp(sx,tx,eased)+Math.sin(ftSec*2+q.i)*3;
+      const y=lerp(sy,ty,eased)+Math.pow(ftSec,1.7)*12*(q.alpha+.2);
+      const sc=(1.05+Math.min(.65,travel*.55))*q.size;
+      const a=clamp((.55+Math.min(.4,ftSec*.02))*q.alpha*(travel>.05?1:.2),0,.97);
+      drawSprite(imgSet[q.sprite],x,y,sc,a);
+    }
 
-      if(falling && ftSec > 3.05){
-        go404();
+    // 主句无限下落
+    const mainSprite=themeLight?mainBlack:mainWhite;
+    const cols=3, rows=12;
+    for(let c=0;c<cols;c++){
+      for(let r=0;r<rows;r++){
+        const cycle=H*1.38;
+        const y=((r/rows)*cycle+ftSec*(110+r*13+c*17))%cycle-80;
+        const x=W*(.17+c*.33)+Math.sin(ftSec*1.1+r+c)*6;
+        const pulse=.62+.38*Math.sin(ftSec*4.2+r*.8+c*1.3);
+        const a=clamp((.32+ftSec*.006)*pulse,0,.9);
+        const sc=(.9+(r%3)*.12+Math.min(.5,ftSec*.012));
+        drawSprite(mainSprite,x,y,sc,a);
       }
     }
-  }
-  requestAnimationFrame(draw);
 
-  window.addEventListener('scroll', updateScroll, {passive:true});
-  window.addEventListener('resize', updateScroll, {passive:true});
+    // 语录轮换弹出
+    const qidx=Math.floor(ftSec/1.55)%QUOTES.length;
+    const local=ftSec%1.55;
+    const qa=clamp(Math.min(local/.28,(1.55-local)/.28),0,1);
+    const quote=QUOTES[qidx];
+    const fontPx=Math.min(30,20+ftSec*.18);
+    abyssCtx.save();
+    abyssCtx.font=`700 ${fontPx}px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif`;
+    abyssCtx.textAlign='center'; abyssCtx.textBaseline='middle';
+    const qy=H*.34+Math.sin(ftSec*1.7+qidx)*12;
+    const qx=W*.5+Math.sin(ftSec*2.1+qidx*2)*8;
+    abyssCtx.globalAlpha=qa*.35;
+    abyssCtx.fillStyle=subCol;
+    abyssCtx.fillText(quote,qx-3,qy+2);
+    abyssCtx.fillText(quote,qx+3,qy-1);
+    abyssCtx.globalAlpha=qa*.95;
+    abyssCtx.fillStyle=mainCol;
+    abyssCtx.fillText(quote,qx,qy);
+    abyssCtx.restore();
+
+    // 回声
+    const q2=QUOTES[(qidx+5)%QUOTES.length];
+    abyssCtx.save();
+    abyssCtx.font=`700 ${Math.max(14,fontPx*.78)}px "Hiragino Mincho ProN","Yu Mincho","Songti SC",serif`;
+    abyssCtx.textAlign='center'; abyssCtx.textBaseline='middle';
+    abyssCtx.globalAlpha=qa*.55;
+    abyssCtx.fillStyle=subCol;
+    abyssCtx.fillText(q2,W*.5+Math.sin(ftSec*2.6)*10,H*.78+Math.cos(ftSec*1.9)*14);
+    abyssCtx.restore();
+
+    // 撕裂横条
+    if(!reduced && Math.floor(ftSec*1.3)%4===0){
+      const sy=hash(Math.floor(ftSec*1.3))*H;
+      abyssCtx.fillStyle=themeLight?'rgba(5,5,6,.16)':'rgba(240,236,226,.16)';
+      abyssCtx.fillRect(0,sy,W,2+hash(ftSec)*4);
+    }
+
+    // 末段 404
+    if(ftSec>FALL_DURATION-2.8){
+      const pulse=.55+.45*Math.sin(ftSec*9);
+      abyssCtx.save();
+      abyssCtx.textAlign='center'; abyssCtx.textBaseline='middle';
+      abyssCtx.font=`700 ${Math.min(W*.32,180)}px "Courier New",monospace`;
+      abyssCtx.fillStyle=mainCol;
+      abyssCtx.globalAlpha=clamp(.35+pulse*.55,0,1);
+      abyssCtx.fillText('404',W*.5,H*.5+Math.sin(ftSec*5)*6);
+      abyssCtx.restore();
+    }
+
+    abyssCtx.restore();
+
+    if(ftSec>FALL_DURATION) go404();
+  }
+
+  let last=0;
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(ts-last<32) return;
+    last=ts;
+    drawBg(ts);
+    drawAbyss(ts);
+  }
+  requestAnimationFrame(loop);
+
+  // ===== 1MB 自膨胀下载 =====
+  function buildRotPayload(minBytes){
+    const seeds=['石の裏','エーテル','I miss you.','この痛みを抱えて生きていく。','絶対に生きてやる。','C†','404','名前','影から出てきたから私は悪くない。','飽和'];
+    let out='', i=0;
+    while(out.length<430000){
+      const a=ARCHIVE[(i*31)&(ARCHIVE_SIZE-1)].toString(16).padStart(2,'0');
+      const b=ARCHIVE[(i*67+9)&(ARCHIVE_SIZE-1)].toString(16).padStart(2,'0');
+      out += '['+String(i).padStart(6,'0')+'] '+seeds[i%seeds.length]+' '+a+b+' '+((i*17)%1440).toString().padStart(4,'0')+' 石の裏\n';
+      i++;
+    }
+    let bytes=new Blob([out]).size;
+    while(bytes<minBytes){
+      out += out.slice(0,120000);
+      bytes=new Blob([out]).size;
+    }
+    return out;
+  }
+
+  async function inflateSelf(){
+    toast('ARCHIVE >1MB 生成中...',2500);
+    let src='';
+    try{
+      const res=await fetch(location.href,{cache:'no-store'});
+      if(!res.ok) throw new Error('fetch');
+      src=await res.text();
+    }catch(e){
+      try{ src='<!doctype html>\n'+document.documentElement.outerHTML; }
+      catch(e2){ toast('请通过 GitHub Pages 打开后再生成1MB版本'); return; }
+    }
+    src=src.replace(/<script id="rot-payload"[\s\S]*?<\/script>/g,'');
+    const payload=buildRotPayload(1024*1024+96*1024);
+    const injection='\n<script id="rot-payload" type="text/plain" aria-hidden="true">\n'+payload+'\n</script>\n';
+    const out=src.includes('</body>')?src.replace('</body>',injection+'</body>'):src+injection;
+    const blob=new Blob([out],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('已生成 '+(blob.size/1024/1024).toFixed(2)+'MB 的 index.html；到「文件」里找到它，覆盖 GitHub 仓库里的 index.html',7000);
+  }
+
+  let brandClicks=0, brandTimer=0;
+  brand.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    brandClicks++;
+    clearTimeout(brandTimer);
+    brandTimer=setTimeout(()=>{brandClicks=0;},2800);
+    if(brandClicks>=3){
+      brandClicks=0;
+      inflateSelf();
+    }
+  });
+
+  // 初始
+  window.addEventListener('pagehide',()=>{try{stopAudio();}catch(e){}});
 })();
 </script>
 </body>
