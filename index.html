@@ -36,7 +36,7 @@
     touch-action:none;
   }
 
-  /* 开场：刺眼白光慢慢暗下，CSS 兜底，不会卡白屏 */
+  /* 开场：刺眼白光慢慢暗下去，CSS 兜底防白屏 */
   #opening{
     position:fixed;inset:0;z-index:30;pointer-events:none;
     background:radial-gradient(circle at 50% 42%, #ffffff 0%, #ffffff 46%, #f2f4f6 100%);
@@ -50,21 +50,24 @@
     100%{opacity:0;visibility:hidden;}
   }
 
-  #bg, #abyss{
+  #abyss{
     position:fixed;inset:0;
     width:100%;height:100%;
-    pointer-events:none;
+    z-index:7;pointer-events:none;
     display:block;
   }
-  #bg{ z-index:0; }
-  #abyss{ z-index:7; }
+  #whiteout,#blackout{
+    position:fixed;inset:0;pointer-events:none;
+  }
+  #whiteout{z-index:3;background:#e4e0d6;opacity:0;}
+  #blackout{z-index:8;background:#000;opacity:0;}
 
   .veil{
     position:fixed;inset:0;z-index:1;pointer-events:none;
     background:radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 0%, rgba(5,5,6,0.55) 58%, rgba(5,5,6,0.96) 100%);
   }
   .grain{
-    position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0.14;
+    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.14;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
     mix-blend-mode:screen;
   }
@@ -98,7 +101,7 @@
   .s7{min-height:110vh;}
   .s8{min-height:115vh;}
   #abyss-zone{
-    height:260vh;
+    height:240vh;
     width:100%;
     pointer-events:none;
   }
@@ -140,19 +143,15 @@
     margin-left:6vw;
     max-width:16.5em;
   }
-
-  /* I miss you 换成明朝体 */
   .miss{
-    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",serif;
-    font-weight:700;
-    font-size:clamp(13px,3.2vw,16px);
-    letter-spacing:0.28em;
-    color:#b7c1c8;
-    opacity:0.9;
+    font-family:"Courier New",monospace;
+    font-size:clamp(12px,3vw,15px);
+    letter-spacing:0.42em;
+    color:#9da9b2;
+    opacity:0.85;
     margin:1.6em 0;
   }
   .miss.right{margin-left:auto;text-align:right;}
-
   .ether{
     color:#8ea2b0;
     letter-spacing:0.28em;
@@ -211,10 +210,11 @@
 <body class="intro">
 <div id="opening" aria-hidden="true"></div>
 
-<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="abyss" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div id="whiteout" aria-hidden="true"></div>
+<div id="blackout" aria-hidden="true"></div>
 <div class="topmark">石の裏 <span>/ C†</span></div>
 
 <main id="track">
@@ -269,13 +269,13 @@
   try{
     const FONT = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Songti SC",serif';
 
-    const bgCanvas = document.getElementById('bg');
-    const bgCtx = bgCanvas.getContext('2d');
     const abyssCanvas = document.getElementById('abyss');
     const abyssCtx = abyssCanvas.getContext('2d');
     const opening = document.getElementById('opening');
     const scenes = Array.from(document.querySelectorAll('.scene'));
     const abyssZone = document.getElementById('abyss-zone');
+    const whiteout = document.getElementById('whiteout');
+    const blackout = document.getElementById('blackout');
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let W = window.innerWidth, H = window.innerHeight;
@@ -285,30 +285,22 @@
       W = window.innerWidth;
       H = window.innerHeight;
       DPR = Math.min(window.devicePixelRatio || 1, 2);
-      [bgCanvas, abyssCanvas].forEach(c=>{
-        c.width = Math.floor(W * DPR);
-        c.height = Math.floor(H * DPR);
-        c.style.width = W + 'px';
-        c.style.height = H + 'px';
-      });
-      bgCtx.setTransform(DPR,0,0,DPR,0,0);
+      abyssCanvas.width = Math.floor(W * DPR);
+      abyssCanvas.height = Math.floor(H * DPR);
+      abyssCanvas.style.width = W + 'px';
+      abyssCanvas.style.height = H + 'px';
       abyssCtx.setTransform(DPR,0,0,DPR,0,0);
-      buildGrid();
     }
+    resize();
+    window.addEventListener('resize', resize, {passive:true});
 
-    function hash(n){
-      let x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-      return x - Math.floor(x);
-    }
     function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
-    // ===== 开场 =====
+    // 开场
     const introLockMs = reduced ? 900 : 4700;
     function beginIntro(){
       window.scrollTo(0, 0);
-      setTimeout(()=>{
-        scenes[0].classList.add('on');
-      }, reduced ? 300 : 1900);
+      setTimeout(()=>{ scenes[0].classList.add('on'); }, reduced ? 300 : 1900);
       setTimeout(()=>{
         document.documentElement.classList.remove('intro');
         document.body.classList.remove('intro');
@@ -317,13 +309,9 @@
       }, introLockMs);
     }
 
-    if(document.readyState === 'complete'){
-      beginIntro();
-    } else {
-      window.addEventListener('load', beginIntro, {once:true});
-    }
+    if(document.readyState === 'complete') beginIntro();
+    else window.addEventListener('load', beginIntro, {once:true});
 
-    // 兜底：即使脚本异常，白光也会消失
     setTimeout(()=>{
       if(opening) opening.style.display = 'none';
       document.documentElement.classList.remove('intro');
@@ -331,11 +319,22 @@
       updateScroll();
     }, 5200);
 
-    // ===== 锁定滚动 =====
+    // 场景出现
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('on'); });
+      }, {threshold:0.25});
+      scenes.forEach(s=>io.observe(s));
+    } else {
+      scenes.forEach(s=>s.classList.add('on'));
+    }
+
+    let scrollP = 0;
+    let abyssP = 0;
     let falling = false;
     let fallStart = 0;
     let redirected = false;
-    const FALL_DURATION = 27;
+    const FALL_DURATION = 27; // 闪烁延长到27秒
 
     function blockInput(e){
       if((document.body.classList.contains('intro') || falling) && e.cancelable){
@@ -344,60 +343,6 @@
     }
     window.addEventListener('touchmove', blockInput, {passive:false});
     window.addEventListener('wheel', blockInput, {passive:false});
-
-    // ===== 场景出现 =====
-    if('IntersectionObserver' in window){
-      const io = new IntersectionObserver((entries)=>{
-        entries.forEach(e=>{
-          if(e.isIntersecting) e.target.classList.add('on');
-        });
-      }, {threshold:0.25});
-      scenes.forEach(s=>io.observe(s));
-    } else {
-      scenes.forEach(s=>s.classList.add('on'));
-    }
-
-    // ===== 背景：整齐的 I miss you 网格，不扭曲不晃动 =====
-    let grid = [];
-    const GRID_GAP = 86;
-    function buildGrid(){
-      grid = [];
-      const cols = Math.max(2, Math.floor(W / 118));
-      const rows = Math.ceil(H / GRID_GAP) + 3;
-      for(let r=0;r<rows;r++){
-        for(let c=0;c<cols;c++){
-          grid.push({
-            x: (c + 0.5) * W / cols,
-            y: r * GRID_GAP
-          });
-        }
-      }
-    }
-    resize();
-    window.addEventListener('resize', ()=>{ resize(); updateScroll(); }, {passive:true});
-
-    let scrollP = 0;
-    let abyssP = 0;
-    let scrollYNow = 0;
-
-    function updateScroll(){
-      if(document.body.classList.contains('intro')) return;
-
-      scrollYNow = window.scrollY || window.pageYOffset || 0;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      scrollP = clamp(scrollYNow / max, 0, 1);
-
-      const rect = abyssZone.getBoundingClientRect();
-      const startLine = H * 0.72;
-      const usable = Math.max(1, rect.height - H * 0.25);
-      abyssP = clamp((startLine - rect.top) / usable, 0, 1);
-
-      // 文章末尾黑屏之后，继续往下滑就自动坠落
-      if(abyssP >= 0.78 && !falling && !redirected){
-        startFall();
-      }
-    }
-    window.addEventListener('scroll', updateScroll, {passive:true});
 
     function lockScreen(){
       window.scrollTo(0, document.documentElement.scrollHeight);
@@ -416,18 +361,46 @@
       if(redirected) return;
       redirected = true;
       try{
-        let p = location.pathname;
-        if(p.endsWith('/index.html')) p = p.slice(0, -10);
-        else if(!p.endsWith('/') && !p.includes('.')) p += '/';
-        const base = p.substring(0, p.lastIndexOf('/') + 1);
-        location.replace(location.origin + base + '404');
+        const base = location.href.endsWith('/') ? location.href : location.href + '/';
+        location.replace(base + '404');
       }catch(e){
         location.replace('404');
       }
     }
 
-    // ===== 日本语文字 =====
-    const quotes = [
+    function updateScroll(){
+      if(document.body.classList.contains('intro')) return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollP = clamp(y / max, 0, 1);
+
+      const rect = abyssZone.getBoundingClientRect();
+      const startLine = H * 0.72;
+      const usable = Math.max(1, rect.height - H * 0.25);
+      abyssP = clamp((startLine - rect.top) / usable, 0, 1);
+
+      let wo = 0;
+      if(scrollP > 0.58 && scrollP < 0.76){
+        const t = (scrollP - 0.58) / 0.18;
+        wo = Math.sin(t * Math.PI) * 0.05;
+      }
+      whiteout.style.opacity = wo.toFixed(3);
+
+      let bo = 0;
+      if(scrollP > 0.80 && scrollP < 0.87){
+        bo = Math.sin(((scrollP - 0.80) / 0.07) * Math.PI) * 0.92;
+      }
+      blackout.style.opacity = clamp(bo, 0, 1).toFixed(3);
+
+      // 黑屏之后继续往下滑，自动坠落
+      if(abyssP >= 0.78 && !falling && !redirected){
+        startFall();
+      }
+    }
+    window.addEventListener('scroll', updateScroll, {passive:true});
+
+    // 下坠闪烁时出现的日语
+    const lines = [
       'この痛みを抱えて生きていく。',
       '健康も、期待も、生きる気力も失った。',
       'それでも、私は自由な魂を持っている。',
@@ -442,183 +415,121 @@
       'それでも、まだ終わらない。'
     ];
 
-    function drawBg(ts){
-      bgCtx.clearRect(0,0,W,H);
-      if(document.body.classList.contains('intro') || falling) return;
-
-      const alpha = clamp(0.025 + scrollP * 0.11, 0, 0.16);
-      bgCtx.textAlign = 'center';
-      bgCtx.textBaseline = 'middle';
-      bgCtx.font = '700 11px ' + FONT;
-      bgCtx.fillStyle = '#d8d6cf';
-      bgCtx.globalAlpha = alpha;
-
-      const cycle = H + GRID_GAP * 3;
-      for(let i=0;i<grid.length;i++){
-        const it = grid[i];
-        const y = ((it.y + scrollYNow * 0.08) % cycle) - GRID_GAP;
-        bgCtx.fillText('I miss you.', it.x, y);
-      }
-      bgCtx.globalAlpha = 1;
-    }
-
-    // 自动换行，给日语文字用
-    function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, bgColor, textColor, alpha, font){
-      ctx.save();
-      ctx.font = font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = bgColor;
-      ctx.fillStyle = textColor;
-      ctx.globalAlpha = alpha;
-
+    function wrapText(ctx, text, maxWidth){
       const chars = Array.from(text);
-      const lines = [];
+      const rows = [];
       let line = '';
       for(const ch of chars){
         if(line && ctx.measureText(line + ch).width > maxWidth){
-          lines.push(line);
+          rows.push(line);
           line = ch;
         } else {
           line += ch;
         }
       }
-      if(line) lines.push(line);
-
-      const startY = y - (lines.length - 1) * lineHeight / 2;
-      for(let i=0;i<lines.length;i++){
-        ctx.strokeText(lines[i], x, startY + i * lineHeight);
-        ctx.fillText(lines[i], x, startY + i * lineHeight);
-      }
-      ctx.restore();
+      if(line) rows.push(line);
+      return rows;
     }
 
     let lastDraw = 0;
-
-    function drawAbyss(ts){
-      abyssCtx.clearRect(0,0,W,H);
-
-      if(!(abyssP > 0.01 || falling)) return;
-
-      const ft = falling ? Math.max(0, ts - fallStart) : 0;
-      const ftSec = ft / 1000;
-
-      // 原版那种黑白闪烁，但频率压到 500ms，持续 27 秒
-      const invert = falling && !reduced && (Math.floor(ft / 500) % 2 === 1);
-
-      let bgColor, textColor;
-
-      if(falling){
-        bgColor = invert ? '#dedad0' : '#050506';
-        textColor = invert ? '#050506' : '#f0ede4';
-        abyssCtx.fillStyle = bgColor;
-        abyssCtx.fillRect(0,0,W,H);
-      } else {
-        const dark = clamp(abyssP * 1.18, 0, 1);
-        abyssCtx.fillStyle = 'rgba(5,5,6,' + dark.toFixed(3) + ')';
-        abyssCtx.fillRect(0,0,W,H);
-        bgColor = '#050506';
-        textColor = '#f0ede4';
-      }
-
-      // 慢慢变大
-      const grow = falling
-        ? (1 + 0.78 * 0.08 + ftSec * 0.02)
-        : (1 + abyssP * 0.08);
-
-      const baseFont = 15 * grow;
-      const cols = W < 520 ? 2 : 3;
-      const gap = baseFont * 2.3;
-      const cycle = H + gap * 4;
-      const rowCount = Math.ceil(cycle / gap) + 2;
-
-      // 自动往下滑；坠落时加速
-      const baseScroll = 0.78 * H * 0.65;
-      const scroll = falling
-        ? (baseScroll + ftSec * 65 + ftSec * ftSec * 2.4)
-        : (abyssP * H * 0.65);
-
-      const rowAlpha = falling
-        ? clamp(0.68 + ftSec * 0.009, 0, 0.92)
-        : clamp(0.25 + abyssP * 0.55, 0, 0.85);
-
-      abyssCtx.textAlign = 'center';
-      abyssCtx.textBaseline = 'middle';
-      abyssCtx.font = '700 ' + baseFont.toFixed(1) + 'px ' + FONT;
-
-      for(let c=0;c<cols;c++){
-        const x = W * (c + 0.5) / cols;
-
-        // 一列一列出现
-        const colAlpha = falling
-          ? 1
-          : clamp(abyssP * 2.4 - c * 0.4, 0, 1);
-
-        for(let r=0;r<rowCount;r++){
-          let y = (r * gap + scroll) % cycle;
-          y = y - gap * 2;
-
-          abyssCtx.globalAlpha = clamp(rowAlpha * colAlpha, 0, 1);
-          abyssCtx.fillStyle = textColor;
-          abyssCtx.fillText('I miss you.', x, y);
-        }
-      }
-
-      // 坠落时轮换日语文字，不旋转、不晃动
-      if(falling){
-        const qi = Math.floor(ftSec / 2.2) % quotes.length;
-        const local = ftSec % 2.2;
-        const qa = clamp(Math.sin(Math.PI * clamp(local / 2.2, 0, 1)) * 1.6, 0, 1);
-        const quote = quotes[qi];
-
-        const qsize = 19 + Math.min(8, ftSec * 0.18);
-        const qfont = '700 ' + qsize.toFixed(1) + 'px ' + FONT;
-        drawWrapped(
-          abyssCtx,
-          quote,
-          W * 0.5,
-          H * 0.42,
-          W * 0.82,
-          qsize * 1.55,
-          bgColor,
-          textColor,
-          qa,
-          qfont
-        );
-
-        const q2 = quotes[(qi + 5) % quotes.length];
-        const q2size = qsize * 0.76;
-        drawWrapped(
-          abyssCtx,
-          q2,
-          W * 0.5,
-          H * 0.78,
-          W * 0.8,
-          q2size * 1.5,
-          bgColor,
-          textColor,
-          qa * 0.55,
-          '700 ' + q2size.toFixed(1) + 'px ' + FONT
-        );
-      }
-
-      abyssCtx.globalAlpha = 1;
-
-      // 闪烁 27 秒后跳 404
-      if(falling && ftSec >= FALL_DURATION){
-        go404();
-      }
-    }
 
     function draw(ts){
       requestAnimationFrame(draw);
       if(ts - lastDraw < 33) return;
       lastDraw = ts;
 
-      drawBg(ts);
-      drawAbyss(ts);
+      abyssCtx.clearRect(0,0,W,H);
+      if(!(abyssP > 0.01 || falling)) return;
+
+      const ft = falling ? Math.max(0, ts - fallStart) : 0;
+      const ftSec = ft / 1000;
+
+      // 最早那版黑白闪烁：保留，但单次切换放缓一点，持续27秒
+      const invert = falling && !reduced && (Math.floor(ft / 380) % 2 === 1);
+
+      if(falling){
+        abyssCtx.fillStyle = invert ? '#e4e0d6' : '#050506';
+        abyssCtx.fillRect(0,0,W,H);
+      } else {
+        const dark = clamp(abyssP * 1.16, 0, 1);
+        abyssCtx.fillStyle = 'rgba(5,5,6,' + dark.toFixed(3) + ')';
+        abyssCtx.fillRect(0,0,W,H);
+      }
+
+      const mainColor = invert ? '#050506' : '#f0ede4';
+      const subColor  = invert ? '#1c1c1c' : '#c9c6bc';
+
+      // 下坠速度
+      const fallY = falling ? Math.pow(ftSec, 2.0) * 250 : 0;
+      const jitterX = falling && !reduced ? (Math.random()-0.5) * Math.min(8, 2 + ftSec*0.8) : 0;
+
+      abyssCtx.textAlign = 'center';
+      abyssCtx.textBaseline = 'middle';
+
+      // 主句无限重复下落
+      const baseLine = 'この痛みを抱えて生きていく。';
+      const cols = W < 520 ? 2 : 3;
+      const rows = 11;
+      for(let c=0;c<cols;c++){
+        const baseX = W * (0.2 + c * (0.6 / Math.max(1, cols-1))) + jitterX;
+        const cycle = H * 1.32;
+        for(let r=0;r<rows;r++){
+          let y = ((r / rows) * cycle + fallY * (0.55 + (c%2)*0.2) + ftSec*42) % cycle - 60;
+          const size = 14 + (r % 3) * 3 + Math.min(8, ftSec * 0.35);
+          const pulse = 0.65 + 0.35 * Math.sin(ftSec * 3.2 + r * 0.8 + c);
+          const alpha = clamp((0.45 + Math.min(0.45, ftSec * 0.02)) * pulse, 0, 0.95);
+
+          abyssCtx.save();
+          abyssCtx.globalAlpha = alpha;
+          abyssCtx.fillStyle = (c + r) % 2 === 0 ? mainColor : subColor;
+          abyssCtx.font = '700 ' + size.toFixed(1) + 'px ' + FONT;
+          abyssCtx.fillText(baseLine, baseX, y);
+          abyssCtx.restore();
+        }
+      }
+
+      // 轮换弹出日语，不旋转不晃动
+      if(falling){
+        const qi = Math.floor(ftSec / 2.1) % lines.length;
+        const local = ftSec % 2.1;
+        const qa = clamp(Math.sin(Math.PI * clamp(local / 2.1, 0, 1)) * 1.5, 0, 1);
+        const quote = lines[qi];
+
+        const qsize = 18 + Math.min(8, ftSec * 0.16);
+        abyssCtx.font = '700 ' + qsize.toFixed(1) + 'px ' + FONT;
+        const wrapped = wrapText(abyssCtx, quote, W * 0.82);
+        const lineH = qsize * 1.55;
+        const startY = H * 0.42 - (wrapped.length - 1) * lineH / 2;
+
+        for(let i=0;i<wrapped.length;i++){
+          const yy = startY + i * lineH;
+          abyssCtx.save();
+          abyssCtx.globalAlpha = qa * 0.92;
+          abyssCtx.fillStyle = mainColor;
+          abyssCtx.fillText(wrapped[i], W * 0.5 + jitterX * 0.3, yy);
+          abyssCtx.restore();
+        }
+
+        // 下方回声
+        const quote2 = lines[(qi + 5) % lines.length];
+        const q2size = Math.max(13, qsize * 0.74);
+        abyssCtx.font = '700 ' + q2size.toFixed(1) + 'px ' + FONT;
+        const wrapped2 = wrapText(abyssCtx, quote2, W * 0.8);
+        const lineH2 = q2size * 1.5;
+        const startY2 = H * 0.78 - (wrapped2.length - 1) * lineH2 / 2;
+        for(let i=0;i<wrapped2.length;i++){
+          const yy = startY2 + i * lineH2;
+          abyssCtx.save();
+          abyssCtx.globalAlpha = qa * 0.5;
+          abyssCtx.fillStyle = subColor;
+          abyssCtx.fillText(wrapped2[i], W * 0.5, yy);
+          abyssCtx.restore();
+        }
+      }
+
+      if(falling && ftSec >= FALL_DURATION){
+        go404();
+      }
     }
     requestAnimationFrame(draw);
 
